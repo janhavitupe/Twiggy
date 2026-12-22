@@ -7,15 +7,14 @@ KNOWN_ALLERGENS = {"dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shell
 # Only mappings the project owner approved. Anything else is stored as unverified.
 SYNONYMS = {
     "nut": {"peanut", "tree_nut"},
-    "cashew": {"tree_nut"},
-    "almond": {"tree_nut"},
-    "milk": {"dairy"},
-    "lactose": {"dairy"},
-    "wheat": {"gluten"},
-    "soya": {"soy"},
-    "prawn": {"shellfish"},
-    "shrimp": {"shellfish"},
-    "crab": {"shellfish"},
+    "groundnut": {"peanut"},
+    **dict.fromkeys(["cashew", "almond", "walnut", "pistachio", "hazelnut"], {"tree_nut"}),
+    **dict.fromkeys(["milk", "lactose", "paneer", "cheese", "butter", "ghee", "curd", "cream"],
+                    {"dairy"}),
+    **dict.fromkeys(["wheat", "maida"], {"gluten"}),
+    **dict.fromkeys(["soya", "tofu"], {"soy"}),
+    **dict.fromkeys(["prawn", "shrimp", "crab", "lobster"], {"shellfish"}),
+    "seafood": {"shellfish", "fish"},
     "fish": {"fish"},  # not in the dataset; see dish_allergens
 }
 

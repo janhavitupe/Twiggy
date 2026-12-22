@@ -14,6 +14,10 @@ PLAIN = "d.allergens = '{}' AND d.name NOT ILIKE '%%fish%%'"
     (["prawns"], ["shellfish"]), (["shrimp"], ["shellfish"]), (["crab"], ["shellfish"]),
     (["Fish"], ["fish"]), ([" Sesame "], ["sesame"]), (["milk, eggs"], ["dairy", "egg"]),
     (["", " "], []), (None, []),
+    *[([word], ["dairy"]) for word in ("paneer", "Cheese", "butter", "ghee", "curd", "cream")],
+    *[([word], ["tree_nut"]) for word in ("walnuts", "Pistachios", "hazelnut")],
+    (["groundnuts"], ["peanut"]), (["maida"], ["gluten"]), (["lobsters"], ["shellfish"]),
+    (["tofu"], ["soy"]), (["Seafood"], ["fish", "shellfish"]),
 ])
 def test_normalise_allergens(given, expected):
     assert rules.normalise_allergens(given) == expected
@@ -66,6 +70,19 @@ def test_fish_allergy_blocks_fish_fry(service, user, dish, refused):
     me = user(allergens=["fish"], city="Chennai")
     refused("ALLERGEN_CONFLICT", service.add_to_cart, me, fry["id"])
     assert service.search_restaurants(me, "fish fry").no_match_reason.code == "ALLERGEN_CONFLICT"
+
+
+def test_seafood_blocks_prawns_and_fish_fry(service, user, dish, refused):
+    me = user(allergens=["seafood"], city="Chennai")
+    for name in ("Prawn Curry", "Crab Masala", "Fish Fry"):
+        refused("ALLERGEN_CONFLICT", service.add_to_cart, me,
+                dish(f"d.name LIKE '{name}%%'", city="Chennai")["id"])
+
+
+def test_paneer_allergy_blocks_paneer_dishes(service, user, dish, refused):
+    me = user(allergens=["paneer"], city="Chennai")
+    refused("ALLERGEN_CONFLICT", service.add_to_cart, me,
+            dish("d.name LIKE 'Paneer Biryani%%'", city="Chennai")["id"])
 
 
 def test_unverified_allergen_is_stored_and_warned_about(service, user, dish, refused):

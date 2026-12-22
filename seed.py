@@ -33,7 +33,7 @@ def load(database_url, data):
     dishes = json.loads((data / "dishes.json").read_text(encoding="utf-8"))
     schema = (Path(__file__).parent / "schema.sql").read_text(encoding="utf-8")
 
-    with psycopg.connect(database_url) as conn, conn.cursor() as cur:
+    with psycopg.connect(database_url, prepare_threshold=None) as conn, conn.cursor() as cur:
         cur.execute(schema)
         upsert(cur, "restaurants", R_COLS, restaurants)
         upsert(cur, "dishes", D_COLS, dishes)

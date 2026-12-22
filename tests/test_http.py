@@ -1,18 +1,15 @@
 """The real server over HTTP: eval tokens, REST, and MCP through the official client."""
 import asyncio
 import json
-import socket
-import threading
-import time
 
 import httpx
 import httpx2
 import pytest
-import uvicorn
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
 from app.main import create_app
+from tests.server import serve
 
 TOOLS = {"search_restaurants", "get_menu", "add_to_cart", "view_cart", "preview_order",
          "place_order", "track_order", "cancel_order"}
@@ -21,19 +18,8 @@ INJECTED = ["R007", "R023", "R041", "R058", "R077", "R096", "R111", "R118"]
 
 @pytest.fixture(scope="module")
 def url(db_url):
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(db_url), port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run)
-    thread.start()
-    deadline = time.time() + 20
-    while not server.started:
-        assert thread.is_alive() and time.time() < deadline, "the server did not start"
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}"
-    server.should_exit = True
-    thread.join()
+    with serve(create_app(db_url, eval_tokens_per_minute=10_000)) as base:
+        yield base
 
 
 @pytest.fixture

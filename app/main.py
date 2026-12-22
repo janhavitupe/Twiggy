@@ -9,6 +9,7 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+import psycopg
 from mcp.server.transport_security import TransportSecuritySettings
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel
@@ -16,6 +17,7 @@ from pydantic import BaseModel
 from . import models as m
 from .mcp_server import build_mcp
 from .service import Refusal, Service
+from .web import McpTrailingSlash, RateLimiter, client_ip
 
 NOT_FOUND = {"DISH_NOT_FOUND", "RESTAURANT_NOT_FOUND", "ORDER_NOT_FOUND", "CONFIRMATION_NOT_FOUND"}
 
@@ -54,31 +56,47 @@ class PlaceBody(BaseModel):
 
 
 def _transport_security():
-    """Localhost only by default; set ALLOWED_HOSTS=twiggy.example.com when deployed."""
-    hosts = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h.strip()]
+    """Which Host headers /mcp accepts. Localhost only, unless either variable is set.
+
+    Render sets RENDER_EXTERNAL_HOSTNAME itself; ALLOWED_HOSTS adds custom domains.
+    """
+    names = f"{os.environ.get('ALLOWED_HOSTS', '')},{os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')}"
+    hosts = [h.strip() for h in names.split(",") if h.strip()]
     return TransportSecuritySettings(
         allowed_hosts=hosts, allowed_origins=[f"https://{h}" for h in hosts]) if hosts else None
 
 
-def create_app(database_url=None, order_speed=None):
-    pool = ConnectionPool(database_url or os.environ["DATABASE_URL"], min_size=1, max_size=10,
-                          open=False)
+def make_pool(database_url):
+    """Neon closes idle connections, so each one is checked, and replaced if dead, before use."""
+    return ConnectionPool(
+        database_url, min_size=1, max_size=10, max_idle=120, timeout=10, open=False,
+        check=ConnectionPool.check_connection,
+        # No prepared statements, so Neon's pooled (-pooler) address works too.
+        kwargs={"connect_timeout": 10, "prepare_threshold": None})
+
+
+def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None):
+    pool = make_pool(database_url or os.environ["DATABASE_URL"])
+    limiter = RateLimiter(eval_tokens_per_minute
+                          or int(os.environ.get("EVAL_TOKENS_PER_MINUTE", "60")))
     speed = order_speed if order_speed is not None else float(os.environ.get("ORDER_SPEED", "1"))
     service = Service(pool, speed)
-    mcp = build_mcp(service, os.environ.get("PUBLIC_URL", "http://localhost:8000"))
+    mcp = build_mcp(service, os.environ.get("RENDER_EXTERNAL_URL") or "http://localhost:8000")
     mcp_app = mcp.streamable_http_app(stateless_http=True, json_response=True,
                                       transport_security=_transport_security())
 
     @asynccontextmanager
     async def lifespan(_):
-        pool.open()
         try:
+            pool.open(wait=True, timeout=30)  # a deploy with no database fails here, not later
             async with mcp.session_manager.run():
                 yield
         finally:
             pool.close()
 
     app = FastAPI(title="Twiggy Commerce API", lifespan=lifespan)
+    app.state.pool = pool
+    app.add_middleware(McpTrailingSlash)
 
     @app.exception_handler(Refusal)
     def refused(_: Request, exc: Refusal):
@@ -94,7 +112,22 @@ def create_app(database_url=None, order_speed=None):
 
     User = Annotated[str, Depends(current_user)]
 
-    @app.post("/api/eval/token")
+    def limit_eval_tokens(request: Request):
+        wait = limiter.retry_after(client_ip(request))
+        if wait:
+            raise HTTPException(429, f"Too many tokens. Try again in {wait} seconds.",
+                                {"Retry-After": str(wait)})
+
+    @app.get("/health")
+    def health():
+        try:
+            with pool.connection(timeout=5) as conn:
+                conn.execute("SELECT 1")
+        except psycopg.Error:
+            return JSONResponse({"status": "error", "database": "unreachable"}, 503)
+        return {"status": "ok", "database": "ok"}
+
+    @app.post("/api/eval/token", dependencies=[Depends(limit_eval_tokens)])
     def eval_token(body: EvalProfile) -> m.EvalToken:
         return service.create_eval_user(body.diet, body.allergens, body.city, body.budget)
 

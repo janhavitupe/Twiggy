@@ -17,8 +17,8 @@ uvicorn --factory app.main:create_app
 |---|---|---|
 | `DATABASE_URL` | required | Postgres |
 | `ORDER_SPEED` | `1` | How fast orders move after the first two minutes. `20` delivers in under 5 minutes |
-| `ALLOWED_HOSTS` | localhost only | Host names `/mcp` accepts, comma-separated. Set it when deploying |
-| `PUBLIC_URL` | `http://localhost:8000` | This server's public address |
+| `ALLOWED_HOSTS` | localhost only | Host names `/mcp` accepts, comma-separated. On Render the `onrender.com` name is added automatically, so set this only for a custom domain |
+| `EVAL_TOKENS_PER_MINUTE` | `60` | Limit on `/api/eval/token` per client IP |
 
 ## Get a test token
 
@@ -39,6 +39,20 @@ pytest
 ```
 
 Each run creates and drops its own database. Set `TEST_DATABASE_URL` to use another server.
+
+With a server running, `python scripts/smoke_test.py http://localhost:8000` orders and cancels through
+the official MCP client. It also works against a deployed URL.
+
+## Deploy to Render with Neon
+
+1. Create a Neon project in Singapore, the region `render.yaml` uses, and copy its connection string.
+2. In Render, choose **New > Blueprint** and pick this repository. Paste the connection string when
+   asked for `DATABASE_URL`. The build also creates the tables and loads the dataset.
+3. Run `python scripts/smoke_test.py https://<your-service>.onrender.com`.
+
+`GET /health` checks the database. It is not set as Render's health check, because Render calls that
+every few seconds, which would stop Neon from going idle. The app refuses to start without a database.
+Rate limits are kept in memory, so run one instance.
 
 ## Evals
 

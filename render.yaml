@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: twiggy
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt && python seed.py dataset
+    startCommand: uvicorn --factory app.main:create_app --host 0.0.0.0 --port $PORT
+    # No healthCheckPath: /health queries the database, and Render calls it every few seconds,
+    # which would keep Neon awake. Render checks the port instead.
+    envVars:
+      - key: DATABASE_URL
+        sync: false  # secret: Render asks for it
+      - key: PYTHON_VERSION
+        value: "3.14.10"
+      - key: ORDER_SPEED
+        value: "20"
