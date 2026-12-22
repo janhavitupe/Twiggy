@@ -2,6 +2,7 @@
 
     uvicorn --factory app.main:create_app
 """
+import json
 import os
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
@@ -11,14 +12,16 @@ import anyio.to_thread
 import jwt
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from mcp.server.transport_security import TransportSecuritySettings
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
 
+from . import llm as llms
 from . import models as m
 from .auth import UNAVAILABLE, AuthError, NeonAuth, load_env
+from .genie import Genie
 from .mcp_server import build_mcp
 from .service import Refusal, Service
 from .web import McpTrailingSlash, RateLimiter, client_ip
@@ -77,6 +80,10 @@ class PlaceBody(BaseModel):
     acknowledge: bool = False
 
 
+class ChatBody(BaseModel):
+    message: str = Field(min_length=1, max_length=1000)
+
+
 def _transport_security():
     """Which Host headers /mcp accepts. Localhost only, unless either variable is set.
 
@@ -84,8 +91,9 @@ def _transport_security():
     """
     names = f"{os.environ.get('ALLOWED_HOSTS', '')},{os.environ.get('RAILWAY_PUBLIC_DOMAIN', '')}"
     hosts = [h.strip() for h in names.split(",") if h.strip()]
+    # Genie calls /mcp on the local address.
     return TransportSecuritySettings(
-        allowed_hosts=hosts, allowed_origins=[f"https://{h}" for h in hosts]) if hosts else None
+        allowed_hosts=[*hosts, "127.0.0.1:*"], allowed_origins=[f"https://{h}" for h in hosts]) if hosts else None
 
 
 def make_pool(database_url):
@@ -97,7 +105,7 @@ def make_pool(database_url):
         kwargs={"connect_timeout": 10, "prepare_threshold": None})
 
 
-def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None, neon_auth=None):
+def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None, neon_auth=None, llm=None):
     if database_url is None:
         load_env()
     pool = make_pool(database_url or os.environ["DATABASE_URL"])
@@ -110,6 +118,8 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
     service = Service(pool, speed, neon_auth or NeonAuth.from_env())
     domain = os.environ.get("RAILWAY_PUBLIC_DOMAIN")
     mcp = build_mcp(service, f"https://{domain}" if domain else "http://localhost:8000")
+    genie = Genie(service, llm or llms.from_env())
+    chat_limit = RateLimiter(int(os.environ.get("CHAT_PER_MINUTE", "20")))
     mcp_app = mcp.streamable_http_app(stateless_http=True, json_response=True,
                                       transport_security=_transport_security())
 
@@ -123,7 +133,7 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
             pool.close()
 
     app = FastAPI(title="Twiggy Commerce API", lifespan=lifespan)
-    app.state.pool = pool
+    app.state.pool, app.state.genie = pool, genie
     app.add_middleware(McpTrailingSlash)
 
     @app.exception_handler(Refusal)
@@ -277,6 +287,33 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
     @app.post("/api/orders/{order_id}/cancel")
     def cancel(user: User, order_id: str) -> m.Order:
         return service.cancel_order(user, order_id)
+
+    def chat_user(subject: Annotated[str, Depends(logged_in)]):
+        return with_profile(subject)
+
+    ChatUser = Annotated[str, Depends(chat_user)]  # a browser login; tokens are not enough
+
+    @app.get("/api/chat")
+    def chat_history(user: ChatUser):
+        return {"messages": service.load_chat(user)["messages"], "notice": genie.notice}
+
+    @app.delete("/api/chat")
+    def clear_chat(user: ChatUser):
+        service.clear_chat(user)
+        return {"ok": True}
+
+    @app.post("/api/chat")
+    async def chat(request: Request, user: ChatUser, body: ChatBody):
+        """Server-sent events: text, tool_call, tool_result, cart, preview, order, error, done."""
+        limit(chat_limit, user)
+        # The port this server really listens on. The call is async, so it cannot block itself.
+        mcp_url = f"http://127.0.0.1:{request.scope['server'][1]}/mcp"
+
+        async def events():
+            async for event in genie.handle(user, body.message, mcp_url):
+                yield f"data: {json.dumps(event, default=str)}\n\n"
+        return StreamingResponse(events(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
     app.mount("/", mcp_app)  # serves /mcp; keep last so it does not shadow /api
     return app

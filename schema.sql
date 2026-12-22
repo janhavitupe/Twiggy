@@ -58,6 +58,15 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at   timestamptz NOT NULL
 );
 
+-- One Genie conversation per user. No email, name or address is copied here by the app.
+CREATE TABLE IF NOT EXISTS chats (
+  user_id    uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  messages   jsonb NOT NULL DEFAULT '[]',       -- what the user sees, last 40
+  pending    jsonb,                             -- the preview waiting for a yes
+  recent     jsonb NOT NULL DEFAULT '[]',       -- tool results from the last search only
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
 -- One live cart per user, from one restaurant.
 CREATE TABLE IF NOT EXISTS carts (
   user_id       uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,

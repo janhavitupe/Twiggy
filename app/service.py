@@ -9,6 +9,7 @@ import secrets
 from uuid import UUID
 
 from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
 
 from . import models as m
 from . import rules
@@ -81,10 +82,15 @@ class Service:
         with self._tx() as cur:
             return self._profile(self._user(cur, user_id))
 
-    def create_token(self, user_id):
+    def create_token(self, user_id, ttl=TOKEN_TTL):
         """A long-lived token for MCP clients; Neon Auth's own tokens last 15 minutes."""
         with self._tx() as cur:
-            return self._new_token(cur, user_id)
+            cur.execute("DELETE FROM api_tokens WHERE expires_at <= now()")
+            return self._new_token(cur, user_id, ttl)
+
+    def delete_token(self, token):
+        with self._tx() as cur:
+            cur.execute("DELETE FROM api_tokens WHERE token_hash = %s", (_hash(token),))
 
     def user_id_for_token(self, token):
         """Accepts a Twiggy token or a Neon Auth JWT. None if neither names a Twiggy user."""
@@ -140,10 +146,10 @@ class Service:
             (auth_user_id, diet, self._allergens(allergens), city, address, budget, city)).fetchone()
 
     @staticmethod
-    def _new_token(cur, user_id):
+    def _new_token(cur, user_id, ttl=TOKEN_TTL):
         token = TOKEN_PREFIX + secrets.token_urlsafe(32)
-        cur.execute(f"INSERT INTO api_tokens VALUES (%s, %s, now() + interval '{TOKEN_TTL}')",
-                    (_hash(token), user_id))
+        cur.execute("INSERT INTO api_tokens VALUES (%s, %s, now() + %s::interval)",
+                    (_hash(token), user_id, ttl))
         return m.Token(token=token)
 
     @staticmethod
@@ -158,6 +164,26 @@ class Service:
         return m.Profile(diet=user["diet"], allergens=user["allergens"], city=user["city"],
                          unverified_allergens=rules.unverified(user["allergens"]),
                          address=user["address"], default_budget=user["default_budget"])
+
+    # ---------- Genie conversations ----------
+
+    def load_chat(self, user_id):
+        with self._tx() as cur:
+            row = cur.execute("SELECT messages, pending, recent FROM chats WHERE user_id = %s",
+                              (user_id,)).fetchone()
+        return row or {"messages": [], "pending": None, "recent": []}
+
+    def save_chat(self, user_id, messages, pending, recent):
+        with self._tx() as cur:
+            cur.execute(
+                """INSERT INTO chats (user_id, messages, pending, recent) VALUES (%s, %s, %s, %s)
+                   ON CONFLICT (user_id) DO UPDATE SET messages = EXCLUDED.messages,
+                     pending = EXCLUDED.pending, recent = EXCLUDED.recent, updated_at = now()""",
+                (user_id, Jsonb(messages), Jsonb(pending) if pending else None, Jsonb(recent)))
+
+    def clear_chat(self, user_id):
+        with self._tx() as cur:
+            cur.execute("DELETE FROM chats WHERE user_id = %s", (user_id,))
 
     # ---------- catalogue ----------
 
