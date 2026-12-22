@@ -16,6 +16,7 @@ from . import rules
 LIMITS_TTL = "2 hours"
 TOKEN_TTL = "90 days"
 TOKEN_PREFIX = "twg_"
+SESSION_TTL = "7 days"
 HIGH_VALUE = 2000
 MAX_QUANTITY = 50
 
@@ -103,6 +104,25 @@ class Service:
         with self._tx() as cur:
             row = cur.execute("SELECT id FROM users WHERE auth_user_id = %s", (subject,)).fetchone()
         return str(row["id"]) if row else None
+
+    def create_session(self, auth_user_id):
+        token = secrets.token_urlsafe(32)
+        with self._tx() as cur:
+            cur.execute("DELETE FROM sessions WHERE expires_at <= now()")
+            cur.execute(f"INSERT INTO sessions VALUES (%s, %s, now() + interval '{SESSION_TTL}')",
+                        (_hash(token), auth_user_id))
+        return token
+
+    def session_subject(self, token):
+        with self._tx() as cur:
+            row = cur.execute(
+                "SELECT auth_user_id FROM sessions WHERE token_hash = %s AND expires_at > now()",
+                (_hash(token),)).fetchone()
+        return row["auth_user_id"] if row else None
+
+    def delete_session(self, token):
+        with self._tx() as cur:
+            cur.execute("DELETE FROM sessions WHERE token_hash = %s", (_hash(token),))
 
     def _save_user(self, cur, auth_user_id, diet, allergens, city, address, budget):
         if diet not in rules.DIETS:

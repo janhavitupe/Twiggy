@@ -6,27 +6,26 @@ import httpx
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from starlette.applications import Starlette
-from starlette.responses import JSONResponse
-from starlette.routing import Route
 
 from app.auth import NeonAuth
 from app.main import create_app
+from tests.fake_neon import KEY, fake_neon, make_jwt
 from tests.server import free_port, serve
 from tests.test_http import session
 
-KEY, OTHER_KEY = Ed25519PrivateKey.generate(), Ed25519PrivateKey.generate()
+OTHER_KEY = Ed25519PrivateKey.generate()
 PROFILE = {"diet": "veg", "city": "Bangalore", "address": "12 MG Road", "allergens": ["Peanuts"],
            "default_budget": 500}
 
 
 @pytest.fixture(scope="module")
-def issuer():
-    jwk = {**jwt.algorithms.OKPAlgorithm.to_jwk(KEY.public_key(), as_dict=True),
-           "kid": "k1", "alg": "EdDSA"}
-    app = Starlette(routes=[Route("/db/auth/.well-known/jwks.json",
-                                  lambda request: JSONResponse({"keys": [jwk]}))])
-    with serve(app) as url:
+def neon():
+    return fake_neon()
+
+
+@pytest.fixture(scope="module")
+def issuer(neon):
+    with serve(neon) as url:
         yield url
 
 
@@ -39,10 +38,7 @@ def url(db_url, issuer):
 @pytest.fixture
 def sign(issuer):
     def make(key=KEY, sub=None, **changes):
-        now = int(time.time())
-        claims = {"sub": sub or str(uuid.uuid4()), "iss": issuer, "aud": issuer, "iat": now,
-                  "exp": now + 900, "role": "authenticated", "banned": False, **changes}
-        return jwt.encode(claims, key, "EdDSA", headers={"kid": "k1"})
+        return make_jwt(issuer, sub or str(uuid.uuid4()), key, **changes)
     return make
 
 
@@ -121,3 +117,119 @@ def test_unreachable_neon_auth_is_503(db_url, sign):
     dead = NeonAuth(f"http://127.0.0.1:{free_port()}/db/auth")
     with serve(create_app(db_url, neon_auth=dead)) as url, api(url, sign()) as http:
         assert http.get("/api/profile").status_code == 503
+
+
+# ---------- signup, login and the browser session ----------
+
+PASSWORD = "correct horse"
+
+
+@pytest.fixture
+def account(url, monkeypatch):
+    """Sign up a new person from their own IP address; returns (client, email)."""
+    monkeypatch.setenv("RAILWAY_ENVIRONMENT_NAME", "test")  # so X-Real-IP is read
+    clients = []
+
+    def make(profile=PROFILE):
+        ip = f"10.{uuid.uuid4().int % 250}.{uuid.uuid4().int % 250}.{uuid.uuid4().int % 250}"
+        http = httpx.Client(base_url=url, headers={"X-Real-IP": ip}, timeout=20)
+        clients.append(http)
+        email = f"{uuid.uuid4().hex}@example.com"
+        reply = http.post("/api/auth/signup", json={"email": email, "password": PASSWORD, "name": "Asha"})
+        assert (reply.status_code, reply.json()) == (200, {"has_profile": False}), reply.text
+        if profile:
+            http.put("/api/profile", json=profile).raise_for_status()
+        return http, email
+    yield make
+    for http in clients:
+        http.close()
+
+
+def test_signup_login_edit_profile_logout(account, db):
+    http, email = account(profile=None)
+    assert http.get("/api/profile").json()["code"] == "PROFILE_REQUIRED"
+    http.put("/api/profile", json=PROFILE).raise_for_status()
+    edited = {**PROFILE, "diet": "jain", "allergens": ["milk"], "address": "7 Park Street",
+              "default_budget": 800, "city": "Pune"}
+    http.put("/api/profile", json=edited).raise_for_status()
+    http.post("/api/auth/logout")
+    assert http.get("/api/profile").status_code == 401
+    reply = http.post("/api/auth/login", json={"email": email.upper(), "password": PASSWORD})
+    assert reply.json() == {"has_profile": True}
+    profile = http.get("/api/profile").json()
+    assert (profile["diet"], profile["allergens"], profile["address"], profile["default_budget"],
+            profile["city"]) == ("jain", ["dairy"], "7 Park Street", 800, "Pune")
+
+
+def test_logout_ends_a_copied_session(account):
+    http, _ = account()
+    copied = dict(http.cookies)
+    http.post("/api/auth/logout")
+    assert httpx.get(f"{http.base_url}/api/profile", cookies=copied).status_code == 401
+
+
+def test_session_cookie_is_httponly_and_hashed(account, db):
+    http, email = account()
+    header = http.post("/api/auth/login", json={"email": email, "password": PASSWORD}).headers["set-cookie"]
+    assert "HttpOnly" in header and "SameSite=lax" in header
+    stored = [r["token_hash"] for r in db.execute("SELECT token_hash FROM sessions")]
+    assert http.cookies["twiggy_session"] not in stored
+
+
+def test_passwords_and_emails_never_reach_our_tables(account, db):
+    _, email = account()
+    for table in ("users", "sessions", "api_tokens"):
+        text = str(db.execute(f"SELECT * FROM {table}").fetchall())
+        assert email not in text and PASSWORD not in text and "Asha" not in text
+
+
+def test_login_errors(account):
+    http, email = account()
+    wrong = http.post("/api/auth/login", json={"email": email, "password": "wrong password"})
+    unknown = http.post("/api/auth/login", json={"email": "nobody@example.com", "password": PASSWORD})
+    assert wrong.status_code == unknown.status_code == 401
+    assert wrong.json() == unknown.json()  # does not reveal which emails exist
+    signup = {"email": email, "password": PASSWORD, "name": "B"}
+    assert http.post("/api/auth/signup", json=signup).json()["code"] == "EMAIL_TAKEN"
+    short = http.post("/api/auth/signup", json={**signup, "email": "n@example.com", "password": "short"})
+    assert short.status_code == 422
+
+
+def test_login_is_rate_limited_per_account_and_ip(account):
+    http, email = account()
+    body = {"email": email, "password": "wrong password"}
+    codes = [http.post("/api/auth/login", json=body).status_code for _ in range(6)]
+    assert codes == [401] * 5 + [429]
+    # Even the right password must wait here, but the owner can still log in from elsewhere.
+    right = {"email": email, "password": PASSWORD}
+    assert http.post("/api/auth/login", json=right).status_code == 429
+    elsewhere = httpx.post(f"{http.base_url}/api/auth/login", json=right,
+                           headers={"X-Real-IP": "192.0.2.77"})
+    assert elsewhere.status_code == 200
+
+
+def test_login_retries_when_neon_is_busy(account, neon):
+    http, email = account()
+    neon.state.busy.append(1)
+    assert http.post("/api/auth/login", json={"email": email, "password": PASSWORD}).status_code == 200
+
+
+def test_cross_site_requests_are_refused(account):
+    http, _ = account()
+    evil = http.put("/api/profile", json=PROFILE, headers={"Origin": "https://evil.example"})
+    assert evil.status_code == 403
+    same = str(http.base_url).rstrip("/")
+    assert http.put("/api/profile", json=PROFILE, headers={"Origin": same}).status_code == 200
+
+
+def test_logged_in_users_cannot_see_each_others_carts_or_orders(account, dish):
+    ok = dish("d.allergens = '{}' AND d.veg_type = 'veg'")
+    (first, _), (second, _) = account(), account()
+    first.post("/api/cart/items", json={"dish_id": ok["id"]}).raise_for_status()
+    assert second.get("/api/cart").json()["items"] == []
+    cid = first.post("/api/orders/preview").json()["confirmation_id"]
+    assert second.post("/api/orders", json={"confirmation_id": cid}).status_code == 404
+    order = first.post("/api/orders", json={"confirmation_id": cid}).json()["order_id"]
+    assert second.get(f"/api/orders/{order}").status_code == 404
+    assert second.post(f"/api/orders/{order}/cancel").status_code == 404
+    assert first.get(f"/api/orders/{order}").status_code == 200

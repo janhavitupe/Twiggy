@@ -51,6 +51,13 @@ CREATE TABLE IF NOT EXISTS api_tokens (
   expires_at timestamptz NOT NULL
 );
 
+-- Browser logins. Keyed by Neon Auth user, because a profile comes after sign-up.
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash   text PRIMARY KEY,
+  auth_user_id text NOT NULL,
+  expires_at   timestamptz NOT NULL
+);
+
 -- One live cart per user, from one restaurant.
 CREATE TABLE IF NOT EXISTS carts (
   user_id       uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,

@@ -5,22 +5,25 @@
 import os
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
-from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+import anyio.to_thread
 import jwt
 import psycopg
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from mcp.server.transport_security import TransportSecuritySettings
 from psycopg_pool import ConnectionPool
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from . import models as m
-from .auth import NeonAuth, load_env
+from .auth import UNAVAILABLE, AuthError, NeonAuth, load_env
 from .mcp_server import build_mcp
 from .service import Refusal, Service
 from .web import McpTrailingSlash, RateLimiter, client_ip
 
+SESSION_COOKIE = "twiggy_session"
 NOT_FOUND = {"DISH_NOT_FOUND", "RESTAURANT_NOT_FOUND", "ORDER_NOT_FOUND", "CONFIRMATION_NOT_FOUND"}
 
 
@@ -29,6 +32,15 @@ class EvalProfile(BaseModel):
     allergens: list[str] | None = None
     city: str | None = None
     budget: int | None = None
+
+
+class LoginBody(BaseModel):
+    email: str = Field(max_length=254)
+    password: str = Field(max_length=128)
+
+
+class SignupBody(LoginBody):
+    name: str = Field(min_length=1, max_length=100)
 
 
 class ProfileBody(BaseModel):
@@ -89,6 +101,9 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
     if database_url is None:
         load_env()
     pool = make_pool(database_url or os.environ["DATABASE_URL"])
+    login_by_ip = RateLimiter(20, window=300)
+    login_by_account = RateLimiter(5, window=300)
+    signup_by_ip = RateLimiter(10, window=600)
     limiter = RateLimiter(eval_tokens_per_minute
                           or int(os.environ.get("EVAL_TOKENS_PER_MINUTE", "60")))
     speed = order_speed if order_speed is not None else float(os.environ.get("ORDER_SPEED", "1"))
@@ -123,22 +138,81 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
     Bearer = Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))]
     unauthorized = HTTPException(401, "Invalid or missing token", {"WWW-Authenticate": "Bearer"})
 
-    def signed_in(credentials: Bearer):
-        """A Neon Auth user, who may not have a Twiggy profile yet."""
-        subject = credentials and service.auth_subject(credentials.credentials)
+    @app.exception_handler(AuthError)
+    def auth_failed(_: Request, exc: AuthError):
+        return JSONResponse({"code": exc.code, "message": exc.message}, exc.status)
+
+    def logged_in(request: Request):
+        """The Neon Auth user behind the session cookie."""
+        origin = request.headers.get("origin")
+        if (request.method not in ("GET", "HEAD") and origin
+                and urlsplit(origin).netloc != request.headers.get("host")):
+            raise HTTPException(403, "Cross-site request refused")
+        token = request.cookies.get(SESSION_COOKIE)
+        subject = token and service.session_subject(token)
         if not subject:
             raise unauthorized
         return subject
 
-    def current_user(credentials: Bearer):
+    def signed_in(request: Request, credentials: Bearer):
+        """A Neon Auth user (cookie or JWT), who may not have a Twiggy profile yet."""
+        if credentials is None:
+            return logged_in(request)
+        subject = service.auth_subject(credentials.credentials)
+        if not subject:
+            raise unauthorized
+        return subject
+
+    def with_profile(subject):
+        user_id = service.user_id_for_subject(subject)
+        if not user_id:
+            raise Refusal("PROFILE_REQUIRED", "Save a profile with PUT /api/profile first.")
+        return user_id
+
+    def current_user(request: Request, credentials: Bearer):
         user_id = credentials and service.user_id_for_token(credentials.credentials)
-        if user_id:
-            return user_id
-        signed_in(credentials)  # 401 unless this is a real user who only lacks a profile
-        raise Refusal("PROFILE_REQUIRED", "Save a profile with PUT /api/profile first.")
+        return user_id or with_profile(signed_in(request, credentials))
 
     SignedIn = Annotated[str, Depends(signed_in)]
     User = Annotated[str, Depends(current_user)]
+
+    def limit(rate_limiter, key):
+        wait = rate_limiter.retry_after(key)
+        if wait:
+            raise HTTPException(429, f"Too many attempts. Try again in {wait} seconds.",
+                                {"Retry-After": str(wait)})
+
+    async def start_session(response, subject):
+        token = await anyio.to_thread.run_sync(service.create_session, subject)
+        response.set_cookie(SESSION_COOKIE, token, max_age=7 * 86400, httponly=True,
+                            secure=bool(domain), samesite="lax", path="/")
+        user_id = await anyio.to_thread.run_sync(service.user_id_for_subject, subject)
+        return {"has_profile": bool(user_id)}
+
+    @app.post("/api/auth/signup")
+    async def sign_up(request: Request, response: Response, body: SignupBody):
+        limit(signup_by_ip, client_ip(request))
+        if not service.neon_auth:
+            raise UNAVAILABLE
+        return await start_session(response, await service.neon_auth.sign_up(
+            body.email.strip().lower(), body.password, body.name.strip()))
+
+    @app.post("/api/auth/login")
+    async def log_in(request: Request, response: Response, body: LoginBody):
+        ip, email = client_ip(request), body.email.strip().lower()
+        limit(login_by_ip, ip)
+        limit(login_by_account, (ip, email))  # with the IP, so nobody can lock out someone else
+        if not service.neon_auth:
+            raise UNAVAILABLE
+        return await start_session(response, await service.neon_auth.sign_in(email, body.password))
+
+    @app.post("/api/auth/logout")
+    def log_out(request: Request, response: Response):
+        token = request.cookies.get(SESSION_COOKIE)
+        if token:
+            service.delete_session(token)
+        response.delete_cookie(SESSION_COOKIE, path="/")
+        return {"ok": True}
 
     @app.put("/api/profile")
     def save_profile(subject: SignedIn, body: ProfileBody) -> m.Profile:
@@ -151,10 +225,7 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
     @app.post("/api/tokens")
     def create_token(subject: SignedIn) -> m.Token:
         """A 90-day token to paste into an MCP client."""
-        user_id = service.user_id_for_subject(subject)
-        if not user_id:
-            raise Refusal("PROFILE_REQUIRED", "Save a profile with PUT /api/profile first.")
-        return service.create_token(user_id)
+        return service.create_token(with_profile(subject))
 
     def limit_eval_tokens(request: Request):
         wait = limiter.retry_after(client_ip(request))
