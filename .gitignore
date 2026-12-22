@@ -3,3 +3,6 @@ prompt/
 __pycache__/
 .pytest_cache/
 .env
+.env.*
+node_modules/
+.neon

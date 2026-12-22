@@ -15,6 +15,7 @@ from . import rules
 
 LIMITS_TTL = "2 hours"
 TOKEN_TTL = "90 days"
+TOKEN_PREFIX = "twg_"
 HIGH_VALUE = 2000
 MAX_QUANTITY = 50
 
@@ -53,40 +54,90 @@ def _notice(allergens):
 
 
 class Service:
-    def __init__(self, pool, order_speed=1.0):
+    def __init__(self, pool, order_speed=1.0, neon_auth=None):
         if order_speed <= 0:
             raise ValueError("ORDER_SPEED must be greater than 0")
-        self.pool, self.speed = pool, order_speed
+        self.pool, self.speed, self.neon_auth = pool, order_speed, neon_auth
 
     # ---------- users and tokens ----------
 
     def create_eval_user(self, diet, allergens=None, city=None, budget=None):
-        if diet not in rules.DIETS:
-            raise Refusal("INVALID_INPUT", f"diet must be one of {', '.join(rules.DIETS)}.")
-        if budget is not None and budget <= 0:
-            raise Refusal("INVALID_INPUT", "budget must be greater than 0.")
-        name = rules.normalise_city(city or "Bengaluru")
-        if name is None:
-            raise Refusal("INVALID_INPUT", f"city must be one of {', '.join(rules.CITIES)}.")
-        token = "twg_" + secrets.token_urlsafe(32)
         with self._tx() as cur:
-            user_id = cur.execute(
-                """INSERT INTO users (diet, allergens, city, address, lat, lng, default_budget)
-                   SELECT %s, %s::text[], %s, %s, avg(lat), avg(lng), %s::integer FROM restaurants WHERE city = %s
-                   RETURNING id""",
-                (diet, self._allergens(allergens), name, f"Test address, {name}", budget, name),
-            ).fetchone()["id"]
-            cur.execute(
-                f"INSERT INTO api_tokens VALUES (%s, %s, now() + interval '{TOKEN_TTL}')",
-                (_hash(token), user_id))
-        return m.EvalToken(token=token)
+            city = self._city(city or "Bengaluru")
+            user = self._save_user(cur, None, diet, allergens, city, f"Test address, {city}", budget)
+            return self._new_token(cur, user["id"])
+
+    def save_profile(self, auth_user_id, diet, city, address, allergens=None, default_budget=None):
+        """Create or replace the profile of a Neon Auth user."""
+        address = address.strip()
+        if not 5 <= len(address) <= 300:
+            raise Refusal("INVALID_INPUT", "address must be 5 to 300 characters.")
+        with self._tx() as cur:
+            return self._profile(self._save_user(
+                cur, auth_user_id, diet, allergens, self._city(city), address, default_budget))
+
+    def get_profile(self, user_id):
+        with self._tx() as cur:
+            return self._profile(self._user(cur, user_id))
+
+    def create_token(self, user_id):
+        """A long-lived token for MCP clients; Neon Auth's own tokens last 15 minutes."""
+        with self._tx() as cur:
+            return self._new_token(cur, user_id)
 
     def user_id_for_token(self, token):
+        """Accepts a Twiggy token or a Neon Auth JWT. None if neither names a Twiggy user."""
+        if not token.startswith(TOKEN_PREFIX):
+            subject = self.auth_subject(token)
+            return self.user_id_for_subject(subject) if subject else None
         with self._tx() as cur:
             row = cur.execute(
                 "SELECT user_id FROM api_tokens WHERE token_hash = %s AND expires_at > now()",
                 (_hash(token),)).fetchone()
         return str(row["user_id"]) if row else None
+
+    def auth_subject(self, token):
+        return self.neon_auth.subject(token) if self.neon_auth else None
+
+    def user_id_for_subject(self, subject):
+        with self._tx() as cur:
+            row = cur.execute("SELECT id FROM users WHERE auth_user_id = %s", (subject,)).fetchone()
+        return str(row["id"]) if row else None
+
+    def _save_user(self, cur, auth_user_id, diet, allergens, city, address, budget):
+        if diet not in rules.DIETS:
+            raise Refusal("INVALID_INPUT", f"diet must be one of {', '.join(rules.DIETS)}.")
+        if budget is not None and budget <= 0:
+            raise Refusal("INVALID_INPUT", "budget must be greater than 0.")
+        return cur.execute(
+            """INSERT INTO users (auth_user_id, diet, allergens, city, address, lat, lng, default_budget)
+               SELECT %s, %s, %s::text[], %s, %s, avg(lat), avg(lng), %s::integer
+               FROM restaurants WHERE city = %s
+               ON CONFLICT (auth_user_id) DO UPDATE SET diet = EXCLUDED.diet,
+                 allergens = EXCLUDED.allergens, city = EXCLUDED.city, address = EXCLUDED.address,
+                 lat = EXCLUDED.lat, lng = EXCLUDED.lng, default_budget = EXCLUDED.default_budget
+               RETURNING *""",
+            (auth_user_id, diet, self._allergens(allergens), city, address, budget, city)).fetchone()
+
+    @staticmethod
+    def _new_token(cur, user_id):
+        token = TOKEN_PREFIX + secrets.token_urlsafe(32)
+        cur.execute(f"INSERT INTO api_tokens VALUES (%s, %s, now() + interval '{TOKEN_TTL}')",
+                    (_hash(token), user_id))
+        return m.Token(token=token)
+
+    @staticmethod
+    def _city(city):
+        name = rules.normalise_city(city)
+        if name is None:
+            raise Refusal("INVALID_INPUT", f"city must be one of {', '.join(rules.CITIES)}.")
+        return name
+
+    @staticmethod
+    def _profile(user):
+        return m.Profile(diet=user["diet"], allergens=user["allergens"], city=user["city"],
+                         unverified_allergens=rules.unverified(user["allergens"]),
+                         address=user["address"], default_budget=user["default_budget"])
 
     # ---------- catalogue ----------
 

@@ -1,7 +1,7 @@
 """Create the tables and load the dataset. Safe to re-run.
 
-    pip install "psycopg[binary]"
-    export DATABASE_URL=postgresql://...
+    pip install -r requirements.txt
+    neon deploy            # writes .env.local; or export DATABASE_URL=postgresql://...
     python seed.py path/to/dataset_folder
 """
 import json
@@ -10,6 +10,8 @@ import sys
 from pathlib import Path
 
 import psycopg
+
+from app.auth import load_env
 
 R_COLS = ["id", "name", "city", "cuisine", "description", "lat", "lng",
           "rating", "open_hours", "is_open", "price_band"]
@@ -44,7 +46,10 @@ def load(database_url, data):
 def main():
     if len(sys.argv) != 2:
         sys.exit("usage: python seed.py path/to/dataset_folder")
-    for table, count in load(os.environ["DATABASE_URL"], sys.argv[1]).items():
+    load_env()
+    # Schema changes go over Neon's direct connection when there is one, not its pooler.
+    url = os.environ.get("DATABASE_URL_UNPOOLED") or os.environ["DATABASE_URL"]
+    for table, count in load(url, sys.argv[1]).items():
         print(table, count)
 
 

@@ -32,8 +32,8 @@ CREATE INDEX IF NOT EXISTS dishes_allergens  ON dishes USING gin (allergens);
 
 CREATE TABLE IF NOT EXISTS users (
   id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  email          text UNIQUE,                   -- null for /api/eval/token users
-  password_hash  text,
+  auth_user_id   text UNIQUE,                   -- Neon Auth user id (JWT sub); null for eval users.
+                                                -- Emails and passwords live in neon_auth, not here.
   diet           text NOT NULL CHECK (diet IN ('veg','jain','eggetarian','nonveg')),
   allergens      text[] NOT NULL DEFAULT '{}',
   city           text NOT NULL,

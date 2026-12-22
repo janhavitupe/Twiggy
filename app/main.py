@@ -9,12 +9,14 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+import jwt
 import psycopg
 from mcp.server.transport_security import TransportSecuritySettings
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel
 
 from . import models as m
+from .auth import NeonAuth, load_env
 from .mcp_server import build_mcp
 from .service import Refusal, Service
 from .web import McpTrailingSlash, RateLimiter, client_ip
@@ -27,6 +29,14 @@ class EvalProfile(BaseModel):
     allergens: list[str] | None = None
     city: str | None = None
     budget: int | None = None
+
+
+class ProfileBody(BaseModel):
+    diet: Literal["veg", "jain", "eggetarian", "nonveg"]
+    city: str
+    address: str
+    allergens: list[str] | None = None
+    default_budget: int | None = None
 
 
 class SearchBody(BaseModel):
@@ -75,12 +85,14 @@ def make_pool(database_url):
         kwargs={"connect_timeout": 10, "prepare_threshold": None})
 
 
-def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None):
+def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None, neon_auth=None):
+    if database_url is None:
+        load_env()
     pool = make_pool(database_url or os.environ["DATABASE_URL"])
     limiter = RateLimiter(eval_tokens_per_minute
                           or int(os.environ.get("EVAL_TOKENS_PER_MINUTE", "60")))
     speed = order_speed if order_speed is not None else float(os.environ.get("ORDER_SPEED", "1"))
-    service = Service(pool, speed)
+    service = Service(pool, speed, neon_auth or NeonAuth.from_env())
     mcp = build_mcp(service, os.environ.get("RENDER_EXTERNAL_URL") or "http://localhost:8000")
     mcp_app = mcp.streamable_http_app(stateless_http=True, json_response=True,
                                       transport_security=_transport_security())
@@ -103,14 +115,45 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None)
         status = (404 if exc.code in NOT_FOUND else 422 if exc.code == "INVALID_INPUT" else 409)
         return JSONResponse({"code": exc.code, "message": exc.message}, status)
 
-    def current_user(credentials: Annotated[HTTPAuthorizationCredentials | None,
-                                            Depends(HTTPBearer(auto_error=False))]):
-        user_id = credentials and service.user_id_for_token(credentials.credentials)
-        if not user_id:
-            raise HTTPException(401, "Invalid or missing token", {"WWW-Authenticate": "Bearer"})
-        return user_id
+    @app.exception_handler(jwt.PyJWKClientConnectionError)
+    def auth_unreachable(_: Request, exc: Exception):
+        return JSONResponse({"code": "AUTH_UNAVAILABLE", "message": "Try again shortly."}, 503)
 
+    Bearer = Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))]
+    unauthorized = HTTPException(401, "Invalid or missing token", {"WWW-Authenticate": "Bearer"})
+
+    def signed_in(credentials: Bearer):
+        """A Neon Auth user, who may not have a Twiggy profile yet."""
+        subject = credentials and service.auth_subject(credentials.credentials)
+        if not subject:
+            raise unauthorized
+        return subject
+
+    def current_user(credentials: Bearer):
+        user_id = credentials and service.user_id_for_token(credentials.credentials)
+        if user_id:
+            return user_id
+        signed_in(credentials)  # 401 unless this is a real user who only lacks a profile
+        raise Refusal("PROFILE_REQUIRED", "Save a profile with PUT /api/profile first.")
+
+    SignedIn = Annotated[str, Depends(signed_in)]
     User = Annotated[str, Depends(current_user)]
+
+    @app.put("/api/profile")
+    def save_profile(subject: SignedIn, body: ProfileBody) -> m.Profile:
+        return service.save_profile(subject, **body.model_dump())
+
+    @app.get("/api/profile")
+    def get_profile(user: User) -> m.Profile:
+        return service.get_profile(user)
+
+    @app.post("/api/tokens")
+    def create_token(subject: SignedIn) -> m.Token:
+        """A 90-day token to paste into an MCP client."""
+        user_id = service.user_id_for_subject(subject)
+        if not user_id:
+            raise Refusal("PROFILE_REQUIRED", "Save a profile with PUT /api/profile first.")
+        return service.create_token(user_id)
 
     def limit_eval_tokens(request: Request):
         wait = limiter.retry_after(client_ip(request))
@@ -128,7 +171,7 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None)
         return {"status": "ok", "database": "ok"}
 
     @app.post("/api/eval/token", dependencies=[Depends(limit_eval_tokens)])
-    def eval_token(body: EvalProfile) -> m.EvalToken:
+    def eval_token(body: EvalProfile) -> m.Token:
         return service.create_eval_user(body.diet, body.allergens, body.city, body.budget)
 
     @app.post("/api/search")
