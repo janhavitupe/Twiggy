@@ -1,4 +1,4 @@
-"""HTTP plumbing for running behind Render's proxy: client IP, rate limit, /mcp/ path."""
+"""HTTP plumbing for running behind Railway's proxy: client IP, rate limit, /mcp/ path."""
 import math
 import os
 import threading
@@ -9,13 +9,11 @@ from collections import deque
 def client_ip(request):
     """The caller's address, for rate limiting only.
 
-    Forwarding headers are trusted only on Render (which sets RENDER), because anyone can send them.
-    Cloudflare sets CF-Connecting-IP itself. The first X-Forwarded-For entry can be forged, so it is
-    only a fallback.
+    Railway's edge sends it in X-Real-IP. The header is trusted only there (Railway always sets
+    RAILWAY_ENVIRONMENT_NAME), because anywhere else the caller could have written it.
     """
-    if os.environ.get("RENDER"):
-        forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-        ip = request.headers.get("cf-connecting-ip", "").strip() or forwarded
+    if os.environ.get("RAILWAY_ENVIRONMENT_NAME"):
+        ip = request.headers.get("x-real-ip", "").strip()
         if ip:
             return ip
     return request.client.host if request.client else "unknown"

@@ -19,7 +19,7 @@ uvicorn --factory app.main:create_app
 | `DATABASE_URL_UNPOOLED` | none | Direct connection, used by `seed.py` when set |
 | `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL` | none | Neon Auth. Without them only eval tokens work |
 | `ORDER_SPEED` | `1` | How fast orders move after the first two minutes. `20` delivers in under 5 minutes |
-| `ALLOWED_HOSTS` | localhost only | Host names `/mcp` accepts, comma-separated. On Render the `onrender.com` name is added automatically, so set this only for a custom domain |
+| `ALLOWED_HOSTS` | localhost only | Host names `/mcp` accepts, comma-separated. On Railway the `up.railway.app` name is added automatically, so set this only for a custom domain |
 | `EVAL_TOKENS_PER_MINUTE` | `60` | Limit on `/api/eval/token` per client IP |
 
 ## Sign up and log in
@@ -58,16 +58,28 @@ against Neon Auth. It leaves one `twiggy-smoke-...@example.com` account behind.
 
 `npm run build` type-checks `neon.ts` and checks that the Python app compiles and can be constructed.
 
-## Deploy to Render with Neon
+## Deploy to Railway with Neon
 
-1. Create a Neon project in Singapore, the region `render.yaml` uses, and copy its connection string.
-2. In Render, choose **New > Blueprint** and pick this repository. Paste the connection string when
-   asked for `DATABASE_URL`, and copy the two `NEON_AUTH_` values from `.env.local`. The build also creates the tables and loads the dataset.
-3. Run `python scripts/smoke_test.py https://<your-service>.onrender.com`.
+Railway builds the `Dockerfile`. Load the data once with `python seed.py dataset`, then:
 
-`GET /health` checks the database. It is not set as Render's health check, because Render calls that
-every few seconds, which would stop Neon from going idle. The app refuses to start without a database.
-Rate limits are kept in memory, so run one instance.
+```bash
+railway login --browserless
+railway init --name twiggy
+railway add --service twiggy
+railway variable set --service twiggy --skip-deploys PORT=8000 ORDER_SPEED=20
+for name in DATABASE_URL NEON_AUTH_BASE_URL NEON_AUTH_JWKS_URL; do
+  .venv/bin/dotenv -f .env.local get $name | railway variable set --service twiggy --skip-deploys --stdin $name
+done
+railway domain --service twiggy --port 8000
+railway up --service twiggy
+```
+
+Create the domain before `railway up`: `/mcp` accepts only the host name the app sees when it starts.
+
+`GET /health` checks the database. Do not set it as Railway's health check on an always-on service: Railway
+keeps calling it, which would stop Neon from going idle. The app refuses to start without a database.
+Rate limits are kept in memory, so run one replica. On the free plan the service sleeps when idle, and the
+first request may get a 502.
 
 ## Evals
 
