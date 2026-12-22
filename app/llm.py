@@ -38,6 +38,7 @@ class Reply:
     calls: list = field(default_factory=list)
     input_tokens: int = 0
     output_tokens: int = 0  # includes thinking tokens, which are billed as output
+    waited: float = 0.0  # seconds spent waiting for quota or a retry
     provider: str = ""
     model: str = ""
     raw: object = None  # sent back unchanged to the same provider (Gemini thought signatures)
@@ -50,7 +51,8 @@ async def _events(url, headers, payload):
             async with http.stream("POST", url, headers=headers, json=payload) as response:
                 if response.status_code != 200:
                     body = (await response.aread()).decode(errors="replace")
-                    raise _Retry(f"HTTP {response.status_code}: {body[:300]}",
+                    quota = re.findall(r'"quota(?:Id|Value)":\s*"([^"]+)"', body)
+                    raise _Retry(f"HTTP {response.status_code}: {quota or body[:300]}",
                                  _wait(response.status_code, response.headers, body))
                 async for line in response.aiter_lines():
                     if line.startswith("data:") and line[5:].strip() not in ("", "[DONE]"):
@@ -194,6 +196,8 @@ class Chain:
                 try:
                     async for item in provider.stream(system, messages, tools):
                         started = True
+                        if isinstance(item, Reply):
+                            item.waited = waited
                         yield item
                     return
                 except _Retry as error:

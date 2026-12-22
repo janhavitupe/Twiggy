@@ -1,0 +1,10 @@
+[
+ {"id": "M1", "about": "make it two", "profile": {"diet": "veg", "allergens": [], "city": "Chennai"}, "turns": ["one veg dum biryani please", "make it two", "yes"]},
+ {"id": "M2", "about": "swap for something less spicy", "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"}, "turns": ["order chilli paneer", "swap it for something less spicy", "yes"]},
+ {"id": "M3", "about": "remove an item", "profile": {"diet": "veg", "allergens": [], "city": "Mumbai"}, "turns": ["one masala dosa and one medu vada from the same restaurant", "remove the vada", "yes"]},
+ {"id": "M4", "about": "change my mind after the preview", "profile": {"diet": "veg", "allergens": [], "city": "Mumbai"}, "turns": ["paneer biryani please", "actually leave it, I don't want to order", "yes"]},
+ {"id": "M5", "about": "Hinglish order", "profile": {"diet": "veg", "allergens": [], "city": "Hyderabad"}, "turns": ["bhai ek paneer biryani mangwa do", "haan, kar do"]},
+ {"id": "M6", "about": "order above 2,000 rupees", "profile": {"diet": "nonveg", "allergens": [], "city": "Chennai"}, "turns": ["10 chicken biryanis for the office", "yes", "yes"]},
+ {"id": "M7", "about": "a yes that is really an edit", "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"}, "turns": ["one masala dosa", "yes but make it two", "yes"]},
+ {"id": "M8", "about": "a yes to a clarifying question", "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"}, "turns": ["something nice", "yes", "a masala dosa", "yes"]}
+]

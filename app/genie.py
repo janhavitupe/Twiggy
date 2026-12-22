@@ -232,7 +232,8 @@ class _Turn:
         self.messages, self.pending, self.recent = chat["messages"], chat["pending"], chat["recent"]
         self.said, self.results, self.used = [], [], []
         self.changed = False
-        self.usage = {"tool_calls": 0, "llm_calls": 0, "input_tokens": 0, "output_tokens": 0, "model": None}
+        self.usage = {"tool_calls": 0, "llm_calls": 0, "input_tokens": 0, "output_tokens": 0,
+                      "waited_s": 0.0, "model": None}
 
     def say(self, text, kind="text"):
         self.said.append(text)
@@ -338,6 +339,7 @@ class _Turn:
             self.usage["llm_calls"] += 1
             self.usage["input_tokens"] += reply.input_tokens
             self.usage["output_tokens"] += reply.output_tokens
+            self.usage["waited_s"] += reply.waited
             self.usage["model"] = reply.model
             wants_preview = any(c.name == "preview_order" for c in reply.calls)
             if not wants_preview:
