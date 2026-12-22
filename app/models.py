@@ -113,5 +113,14 @@ class Order(BaseModel):
     can_cancel: bool
 
 
-class EvalToken(BaseModel):
+class Profile(BaseModel):
+    diet: Literal["veg", "jain", "eggetarian", "nonveg"]
+    allergens: list[str]
+    unverified_allergens: list[str]
+    city: str
+    address: str
+    default_budget: int | None
+
+
+class Token(BaseModel):
     token: str

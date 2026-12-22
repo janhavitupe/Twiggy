@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@neon/config": "^1.18.2",
+    "@neon/env": "^2.1.31"
+  },
+  "name": "twiggy",
+  "type": "module",
+  "scripts": {
+    "build": "sh scripts/build.sh"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
