@@ -1,4 +1,4 @@
-"""What changes behind Render and Neon: hosts, paths, restarts, dead connections, rate limits."""
+"""What changes behind Railway and Neon: hosts, paths, restarts, dead connections, rate limits."""
 import asyncio
 
 import httpx
@@ -13,7 +13,7 @@ from app.main import create_app, make_pool
 from app.web import RateLimiter
 from tests.server import free_port, serve
 
-HOST = "twiggy-test.onrender.com"
+HOST = "twiggy-test.up.railway.app"
 LIST_TOOLS = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
 
 
@@ -26,7 +26,7 @@ def list_tools(url, path, token, **headers):
         "Authorization": f"Bearer {token}", "Accept": "application/json, text/event-stream", **headers})
 
 
-@pytest.mark.parametrize("variable", ["RENDER_EXTERNAL_HOSTNAME", "ALLOWED_HOSTS"])
+@pytest.mark.parametrize("variable", ["RAILWAY_PUBLIC_DOMAIN", "ALLOWED_HOSTS"])
 def test_mcp_on_a_public_hostname(db_url, monkeypatch, variable):
     monkeypatch.setenv(variable, HOST)
     with serve(create_app(db_url)) as url:
@@ -98,24 +98,21 @@ def test_health(db_url):
         assert (down.status_code, down.json()["database"]) == (503, "unreachable")
 
 
-def test_rate_limit_is_per_client_on_render(db_url, monkeypatch):
-    monkeypatch.setenv("RENDER", "true")
+def test_rate_limit_is_per_client_on_railway(db_url, monkeypatch):
+    monkeypatch.setenv("RAILWAY_ENVIRONMENT_NAME", "production")
     with serve(create_app(db_url, eval_tokens_per_minute=3)) as url:
-        # A forged X-Forwarded-For does not give a client a fresh allowance.
-        first = [new_token(url, **{"CF-Connecting-IP": "203.0.113.1",
-                                   "X-Forwarded-For": f"10.0.0.{i}, 203.0.113.1"}) for i in range(4)]
+        # Changing X-Forwarded-For does not give a client a fresh allowance.
+        first = [new_token(url, **{"X-Real-IP": "203.0.113.1", "X-Forwarded-For": f"10.0.0.{i}"})
+                 for i in range(4)]
         assert [r.status_code for r in first] == [200, 200, 200, 429]
         assert 1 <= int(first[-1].headers["Retry-After"]) <= 60
-        assert new_token(url, **{"CF-Connecting-IP": "203.0.113.2"}).status_code == 200
-        fallback = [new_token(url, **{"X-Forwarded-For": "203.0.113.3, 10.0.0.1"}) for _ in range(4)]
-        assert [r.status_code for r in fallback] == [200, 200, 200, 429]
+        assert new_token(url, **{"X-Real-IP": "203.0.113.2"}).status_code == 200
 
 
-def test_proxy_headers_are_ignored_outside_render(db_url, monkeypatch):
-    monkeypatch.delenv("RENDER", raising=False)
+def test_proxy_headers_are_ignored_outside_railway(db_url, monkeypatch):
+    monkeypatch.delenv("RAILWAY_ENVIRONMENT_NAME", raising=False)
     with serve(create_app(db_url, eval_tokens_per_minute=2)) as url:
-        codes = [new_token(url, **{"CF-Connecting-IP": f"203.0.113.{i}"}).status_code
-                 for i in range(3)]
+        codes = [new_token(url, **{"X-Real-IP": f"203.0.113.{i}"}).status_code for i in range(3)]
     assert codes == [200, 200, 429]
 
 

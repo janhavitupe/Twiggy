@@ -1,6 +1,6 @@
 """End-to-end check of a running server through the official MCP client.
 
-    python scripts/smoke_test.py https://twiggy.onrender.com
+    python scripts/smoke_test.py https://twiggy.up.railway.app
 
 It creates a throwaway test user, places one order and cancels it. Exits 1 on the first failure.
 """
@@ -24,7 +24,7 @@ def check(ok, label, detail=""):
 
 
 async def wait_until_healthy(http, base):
-    """A sleeping free Render service takes about a minute to wake."""
+    """A sleeping free Railway service may answer 502 until it wakes."""
     deadline, last = time.time() + 120, "no answer"
     while time.time() < deadline:
         try:

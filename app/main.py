@@ -68,9 +68,9 @@ class PlaceBody(BaseModel):
 def _transport_security():
     """Which Host headers /mcp accepts. Localhost only, unless either variable is set.
 
-    Render sets RENDER_EXTERNAL_HOSTNAME itself; ALLOWED_HOSTS adds custom domains.
+    Railway sets RAILWAY_PUBLIC_DOMAIN itself; ALLOWED_HOSTS adds custom domains.
     """
-    names = f"{os.environ.get('ALLOWED_HOSTS', '')},{os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')}"
+    names = f"{os.environ.get('ALLOWED_HOSTS', '')},{os.environ.get('RAILWAY_PUBLIC_DOMAIN', '')}"
     hosts = [h.strip() for h in names.split(",") if h.strip()]
     return TransportSecuritySettings(
         allowed_hosts=hosts, allowed_origins=[f"https://{h}" for h in hosts]) if hosts else None
@@ -93,7 +93,8 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
                           or int(os.environ.get("EVAL_TOKENS_PER_MINUTE", "60")))
     speed = order_speed if order_speed is not None else float(os.environ.get("ORDER_SPEED", "1"))
     service = Service(pool, speed, neon_auth or NeonAuth.from_env())
-    mcp = build_mcp(service, os.environ.get("RENDER_EXTERNAL_URL") or "http://localhost:8000")
+    domain = os.environ.get("RAILWAY_PUBLIC_DOMAIN")
+    mcp = build_mcp(service, f"https://{domain}" if domain else "http://localhost:8000")
     mcp_app = mcp.streamable_http_app(stateless_http=True, json_response=True,
                                       transport_security=_transport_security())
 
