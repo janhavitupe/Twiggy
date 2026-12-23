@@ -25,6 +25,10 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 10

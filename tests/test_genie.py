@@ -482,3 +482,21 @@ def test_confirm_button_does_not_change_the_language():
     assert speech.language("yes", ["मुझे डोसा चाहिए"]) == "Hindi"
     assert speech.language("yes", ["one dosa"]) == speech.language("yes") == "English"
     assert speech.language("one more dosa", ["मुझे डोसा चाहिए"]) == "English"
+
+
+def test_search_in_another_script_is_sent_back(person):
+    me = person()
+    me("मसाला डोसा", [("search_restaurants", {"query": "मसाला डोसा"})],
+       [("search_restaurants", {"query": "masala dosa"})], "मिल गया।")
+    results = [e for e in me.events if e["type"] == "tool_result"]
+    assert [r["ok"] for r in results] == [False, True] and "Latin letters" in results[0]["summary"]
+
+
+@pytest.mark.parametrize("word, column", [("jain", "jain_friendly"), ("veg", "veg_type = 'veg'")])
+def test_nonveg_user_asking_genie_for_veg_or_jain_sees_only_that(person, db, word, column):
+    me = person(diet="nonveg", allergens=[])
+    me(f"{word} food", [("search_restaurants", {"query": word})], "Found some.")
+    _, messages = json.loads(me.llm.seen[1])
+    shown = [d["dish_id"] for r in messages[-1]["results"][0]["content"]["restaurants"] for d in r["dishes"]]
+    wrong = db.execute(f"SELECT name FROM dishes WHERE id = ANY(%s) AND NOT ({column})", (shown,)).fetchall()
+    assert shown and not wrong

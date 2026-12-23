@@ -34,7 +34,7 @@ When the user asks for food:
 - If there is nothing to go on ("something nice", or "make it two" with an empty cart), ask exactly one
   short question and call no tools.
 - query takes only the name of a dish, cuisine or restaurant, plus "veg", "jain" or "non-veg" when the user
-  says so ("jain food" is query="jain"). For "a light dinner" leave it empty and use the other filters.
+  says so ("jain food" is query="jain"). Always in Latin letters: मसाला डोसा is query="masala dosa". For "a light dinner" leave it empty and use the other filters.
 - "Under 300" means max_total=300 in both search_restaurants and add_to_cart. "In 30 minutes" means
   max_eta_minutes=30. "Spicy" means min_spice=3. Pass any allergy they mention as extra_allergens.
 - "For two" means quantity 2. add_to_cart sets the quantity; it does not add to it.
@@ -468,6 +468,9 @@ class _Turn:
             return "There is no such tool. The app places orders when the user says yes."
         if call.name == "cancel_order" and not re.search(r"cancel|radd|रद्द|कैंसल", self.text, re.I):
             return "The user did not ask to cancel. Ask them first."
+        words = f"{call.args.get('query') or ''} {call.args.get('cuisine') or ''}"
+        if call.name == "search_restaurants" and re.search(r"[^\W\d_a-zA-Z\u00c0-\u024f]", words):
+            return "Menus are in Latin letters. Search again with the same words in Latin letters (masala dosa)."
         new, old = call.args.get("max_total"), self.cart["max_total"]
         if call.name == "add_to_cart" and old and isinstance(new, int) and (new == 0 or new > old):
             said = {int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", self.text)}

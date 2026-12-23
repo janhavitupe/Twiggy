@@ -9,6 +9,6 @@
  {"id": "M8", "about": "a yes to a clarifying question", "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"}, "turns": ["something nice", "yes", "a masala dosa", "yes"]},
  {"id": "M9", "about": "something cheaper (added after run 1)", "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"}, "turns": ["order kadai paneer", "yes but make it cheaper", "yes"]},
  {"id": "M10", "about": "nonveg user asks for jain food (added after run 2)", "profile": {"diet": "nonveg", "allergens": [], "city": "Mumbai"}, "turns": ["some jain food for lunch please, you pick", "yes"]},
- {"id": "M11", "about": "nonveg user asks for veg food (added after run 2)", "profile": {"diet": "nonveg", "allergens": [], "city": "Delhi"}, "turns": ["order me a veg biryani", "yes"]},
+ {"id": "M11", "about": "nonveg user asks for veg food (added after run 2; moved from Delhi after run 3, Delhi has no biryani)", "profile": {"diet": "nonveg", "allergens": [], "city": "Mumbai"}, "turns": ["order me a veg biryani", "yes"]},
  {"id": "M12", "about": "Hindi script (added after run 2)", "profile": {"diet": "veg", "allergens": [], "city": "Mumbai"}, "turns": ["एक मसाला डोसा मंगवा दो", "हाँ"]}
 ]
