@@ -3,6 +3,12 @@
 Order food by chatting: from any AI assistant over MCP, or with Genie, Twiggy's own web agent, which uses
 the same MCP tools. Diet, allergy, budget and confirmation rules are enforced in code, not in a prompt.
 
+**Live**
+
+- Web app: https://twiggy-4sxz.vercel.app
+- MCP server: `https://twiggy-production-84e7acff.up.railway.app/mcp` ([get a test token](#get-a-test-token))
+- API reference: https://twiggy-production-84e7acff.up.railway.app/docs
+
 | Folder | What it is |
 |---|---|
 | `app/` | FastAPI: the commerce rules, REST API, MCP server at `/mcp`, and Genie |
@@ -66,7 +72,7 @@ curl -X POST localhost:8000/api/eval/token -H 'Content-Type: application/json' \
 ```
 
 Only `diet` is required. Each call creates a new user, and the token lasts 90 days. Connect an MCP client
-to `http://localhost:8000/mcp` (Streamable HTTP) with the header `Authorization: Bearer <token>`.
+to `http://localhost:8000/mcp` (Streamable HTTP; for the live server, use its address in both places) with the header `Authorization: Bearer <token>`.
 
 ## Test
 
@@ -124,11 +130,15 @@ tables and refreshes the catalogue; it does not touch users or orders.
 
 ```bash
 cd web
+npx vercel login
 npx vercel link
 printf https://YOUR-API.up.railway.app | npx vercel env add NEXT_PUBLIC_API_URL production
 npx vercel --prod
 railway variable set --service twiggy WEB_ORIGIN=https://YOUR-APP.vercel.app   # restarts the API
 ```
+
+Or import the repo on vercel.com: set Root Directory to `web`, Framework Preset to Next.js, and add
+`NEXT_PUBLIC_API_URL` as a Config variable before the first build. Then every push to `main` redeploys it.
 
 Only that exact address may call the API from a browser, so Vercel's preview deployments cannot.
 
