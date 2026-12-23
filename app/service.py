@@ -155,19 +155,28 @@ class Service:
         for d in rows:
             self._add_eta(d, user)
 
-        words = [w[:-1] if len(w) > 3 and w.endswith("s") else w
-                 for w in (query or "").lower().split()]
+        words = rules.search_words(query)
+        wanted_diets = sorted({rules.DIET_WORDS[w] for w in words if w in rules.DIET_WORDS})
+        names = [w for w in words if w not in rules.DIET_WORDS and w not in rules.MEAL_WORDS]
+        ignored = []
 
         # The whole query must match one field. Mixing fields would answer "chicken biryani" with
         # a chicken roll from "Biryani Express". Dish names win, before any filter is applied.
         def field_matches(d, field):
             return all(w in d[field].lower() for w in words)
 
-        matched_on = None
-        if words:
-            fields = {"dish": "name", "cuisine": "cuisine", "restaurant": "r_name"}
-            matched_on = next((label for label, field in fields.items()
-                               if any(field_matches(d, field) for d in rows)), None)
+        fields = {"dish": "name", "cuisine": "cuisine", "restaurant": "r_name"}
+
+        def best_field():
+            return next((label for label, field in fields.items()
+                         if words and any(field_matches(d, field) for d in rows)), None)
+
+        # "veg thali" and "street food" are names; "jain lunch" and "chinese food" are not.
+        matched_on = best_field() if names else None
+        if not matched_on:
+            ignored = [w for w in words if w in rules.MEAL_WORDS]
+            words = names
+            matched_on = best_field()
 
         def matches(d):
             return ((not words or (matched_on and field_matches(d, fields[matched_on])))
@@ -175,8 +184,10 @@ class Service:
 
         city, diet = user["city"], user["diet"]
         steps = [
-            ("NOTHING_MATCHES", f"Nothing in {city} matches that request.", matches),
+            ("NOTHING_MATCHES", f"No dish, cuisine or restaurant in {city} has that name.", matches),
             ("RESTAURANT_CLOSED", "Every matching restaurant is closed.", lambda d: d["is_open"]),
+            ("REQUESTED_DIET", f"No matching dish is {' and '.join(wanted_diets)}.",
+             lambda d: all(rules.is_diet_match(d, w) for w in wanted_diets)),
             ("DIET_CONFLICT", f"No matching dish fits a {diet} diet.",
              lambda d: rules.diet_allows(d, diet) and (not veg_only or d["veg_type"] == "veg")),
             ("ALLERGEN_CONFLICT",
@@ -210,7 +221,8 @@ class Service:
                                            dishes=[self._dish(d) for d in g[:5]],
                                            matching_dish_count=len(g))
                          for g in ordered[:max(1, min(limit, 20))]],
-            total_restaurants=len(ordered), matched_on=matched_on, no_match_reason=reason, applied_allergens=avoided,
+            total_restaurants=len(ordered), matched_on=matched_on,
+            applied_diet_words=wanted_diets, ignored_words=ignored, no_match_reason=reason, applied_allergens=avoided,
             applied_max_total=cap, unverified_allergens=rules.unverified(avoided),
             notice=_notice(avoided))
 
