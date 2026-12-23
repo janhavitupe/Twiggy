@@ -17,6 +17,7 @@ from . import rules
 LIMITS_TTL = "2 hours"
 TOKEN_TTL = "90 days"
 TOKEN_PREFIX = "twg_"
+SESSION_PREFIX = "tws_"
 SESSION_TTL = "7 days"
 HIGH_VALUE = 2000
 MAX_QUANTITY = 50
@@ -112,7 +113,7 @@ class Service:
         return str(row["id"]) if row else None
 
     def create_session(self, auth_user_id):
-        token = secrets.token_urlsafe(32)
+        token = SESSION_PREFIX + secrets.token_urlsafe(32)
         with self._tx() as cur:
             cur.execute("DELETE FROM sessions WHERE expires_at <= now()")
             cur.execute(f"INSERT INTO sessions VALUES (%s, %s, now() + interval '{SESSION_TTL}')",

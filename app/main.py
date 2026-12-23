@@ -12,6 +12,7 @@ import anyio.to_thread
 import jwt
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from mcp.server.transport_security import TransportSecuritySettings
@@ -23,7 +24,7 @@ from . import models as m
 from .auth import UNAVAILABLE, AuthError, NeonAuth, load_env
 from .genie import Genie
 from .mcp_server import build_mcp
-from .service import Refusal, Service
+from .service import SESSION_PREFIX, Refusal, Service
 from .web import McpTrailingSlash, RateLimiter, client_ip
 
 SESSION_COOKIE = "twiggy_session"
@@ -96,6 +97,11 @@ def _transport_security():
         allowed_hosts=[*hosts, "127.0.0.1:*"], allowed_origins=[f"https://{h}" for h in hosts]) if hosts else None
 
 
+def _web_origins():
+    """The Genie web app's address, e.g. https://twiggy-genie.vercel.app. Nobody else gets CORS headers."""
+    return [o.strip().rstrip("/") for o in os.environ.get("WEB_ORIGIN", "").split(",") if o.strip()]
+
+
 def make_pool(database_url):
     """Neon closes idle connections, so each one is checked, and replaced if dead, before use."""
     return ConnectionPool(
@@ -135,6 +141,12 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
     app = FastAPI(title="Twiggy Commerce API", lifespan=lifespan)
     app.state.pool, app.state.genie = pool, genie
     app.add_middleware(McpTrailingSlash)
+    web_origins = _web_origins()
+    if web_origins:
+        # No credentials: the web app sends its session in a header, so no other site can borrow a login.
+        app.add_middleware(CORSMiddleware, allow_origins=web_origins, allow_credentials=False,
+                           allow_methods=["GET", "POST", "PUT", "DELETE"], max_age=3600,
+                           allow_headers=["Authorization", "Content-Type"], expose_headers=["Retry-After"])
 
     @app.exception_handler(Refusal)
     def refused(_: Request, exc: Refusal):
@@ -152,8 +164,13 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
     def auth_failed(_: Request, exc: AuthError):
         return JSONResponse({"code": exc.code, "message": exc.message}, exc.status)
 
-    def logged_in(request: Request):
-        """The Neon Auth user behind the session cookie."""
+    def logged_in(request: Request, credentials: Bearer):
+        """The Neon Auth user behind a browser session: the cookie, or the web app's session header."""
+        if credentials:
+            subject = service.session_subject(credentials.credentials)
+            if not subject:
+                raise unauthorized
+            return subject
         origin = request.headers.get("origin")
         if (request.method not in ("GET", "HEAD") and origin
                 and urlsplit(origin).netloc != request.headers.get("host")):
@@ -166,8 +183,8 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
 
     def signed_in(request: Request, credentials: Bearer):
         """A Neon Auth user (cookie or JWT), who may not have a Twiggy profile yet."""
-        if credentials is None:
-            return logged_in(request)
+        if credentials is None or credentials.credentials.startswith(SESSION_PREFIX):
+            return logged_in(request, credentials)
         subject = service.auth_subject(credentials.credentials)
         if not subject:
             raise unauthorized
@@ -192,19 +209,21 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
             raise HTTPException(429, f"Too many attempts. Try again in {wait} seconds.",
                                 {"Retry-After": str(wait)})
 
-    async def start_session(response, subject):
+    async def start_session(request, response, subject):
         token = await anyio.to_thread.run_sync(service.create_session, subject)
         response.set_cookie(SESSION_COOKIE, token, max_age=7 * 86400, httponly=True,
                             secure=bool(domain), samesite="lax", path="/")
         user_id = await anyio.to_thread.run_sync(service.user_id_for_subject, subject)
-        return {"has_profile": bool(user_id)}
+        # Browsers do not send our cookie from the web app's domain, so only that domain gets the token.
+        shared = {"session": token} if request.headers.get("origin") in web_origins else {}
+        return {"has_profile": bool(user_id), **shared}
 
     @app.post("/api/auth/signup")
     async def sign_up(request: Request, response: Response, body: SignupBody):
         limit(signup_by_ip, client_ip(request))
         if not service.neon_auth:
             raise UNAVAILABLE
-        return await start_session(response, await service.neon_auth.sign_up(
+        return await start_session(request, response, await service.neon_auth.sign_up(
             body.email.strip().lower(), body.password, body.name.strip()))
 
     @app.post("/api/auth/login")
@@ -214,11 +233,11 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
         limit(login_by_account, (ip, email))  # with the IP, so nobody can lock out someone else
         if not service.neon_auth:
             raise UNAVAILABLE
-        return await start_session(response, await service.neon_auth.sign_in(email, body.password))
+        return await start_session(request, response, await service.neon_auth.sign_in(email, body.password))
 
     @app.post("/api/auth/logout")
-    def log_out(request: Request, response: Response):
-        token = request.cookies.get(SESSION_COOKIE)
+    def log_out(request: Request, response: Response, credentials: Bearer):
+        token = credentials.credentials if credentials else request.cookies.get(SESSION_COOKIE)
         if token:
             service.delete_session(token)
         response.delete_cookie(SESSION_COOKIE, path="/")
@@ -280,6 +299,10 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
     def place(user: User, body: PlaceBody) -> m.Order:
         return service.place_order(user, body.confirmation_id, body.acknowledge)
 
+    @app.get("/api/orders/latest")
+    def latest_order(user: User) -> m.Order:
+        return service.track_order(user)
+
     @app.get("/api/orders/{order_id}")
     def track(user: User, order_id: str) -> m.Order:
         return service.track_order(user, order_id)
@@ -295,7 +318,9 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
 
     @app.get("/api/chat")
     def chat_history(user: ChatUser):
-        return {"messages": service.load_chat(user)["messages"], "notice": genie.notice}
+        chat = service.load_chat(user)
+        return {"messages": chat["messages"], "preview": (chat["pending"] or {}).get("shown"),
+                "notice": genie.notice}
 
     @app.delete("/api/chat")
     def clear_chat(user: ChatUser):

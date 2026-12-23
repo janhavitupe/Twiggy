@@ -467,3 +467,18 @@ def test_translations_are_complete():
         for key, text in texts.items():
             assert set(re.findall(r"{(\w+)}", text)) == set(
                 re.findall(r"{(\w+)}", english[key])), key
+
+
+def test_reload_brings_back_the_open_preview(person, dish):
+    me, ok = person(), dish(PLAIN)
+    me("a dosa", [add(ok)], [PREVIEW])
+    live = next(e for e in me.events if e["type"] == "preview")["preview"]
+    assert me.http.get("/api/chat").json()["preview"] == live and "confirmation_id" not in live
+    me("yes")
+    assert me.http.get("/api/chat").json()["preview"] is None
+
+
+def test_confirm_button_does_not_change_the_language():
+    assert speech.language("yes", ["मुझे डोसा चाहिए"]) == "Hindi"
+    assert speech.language("yes", ["one dosa"]) == speech.language("yes") == "English"
+    assert speech.language("one more dosa", ["मुझे डोसा चाहिए"]) == "English"

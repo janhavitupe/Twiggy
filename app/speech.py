@@ -56,6 +56,8 @@ def language(text, before=()):
         if any(low <= c <= high for c in text):
             return name
     words = re.findall(r"[a-z]+", text.lower())
+    if before and set(words) <= {"yes", "ok", "okay"}:  # what the Confirm button sends; says no language
+        return language(before[-1], before[:-1])
     if words:
         return "Hinglish" if _HINGLISH & set(words) else "English"
     return language(before[-1], before[:-1]) if before else "English"

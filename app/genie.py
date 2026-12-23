@@ -294,7 +294,9 @@ class _Turn:
             yield {"type": "tool_result", "name": "place_order", "ok": False, "summary": error.code}
             self.pending = None
             if error.code == "ACK_REQUIRED":
-                self.pending = {**pending, "asked_twice": True}
+                shown = {**pending["shown"], "asked_twice": True}
+                self.pending = {**pending, "asked_twice": True, "shown": shown}
+                yield {"type": "preview", "preview": shown}
                 yield self.tell("again", concerns=self.concerns(pending))
             elif error.code == "CONFIRMATION_USED":
                 order = await self.call("track_order", {})
@@ -324,17 +326,19 @@ class _Turn:
             return
         yield {"type": "tool_result", "name": "preview_order", "ok": True,
                "summary": f"₹{preview['cart']['total']}"}
-        self.pending = {"confirmation_id": preview["confirmation_id"], "asked_twice": False,
+        shown = {k: v for k, v in preview.items() if k not in ("confirmation_id", "message")}
+        self.pending = {"confirmation_id": preview["confirmation_id"], "asked_twice": False, "shown": shown,
                         "ack_reasons": preview["ack_reasons"],
                         "cart": {k: preview["cart"][k] for k in ("total", "unverified_allergens")}}
-        shown = {k: v for k, v in preview.items() if k not in ("confirmation_id", "message")}
+        shown["note"] = self.concerns(preview) or None
         yield {"type": "preview", "preview": shown}
         cart = preview["cart"]
         text = [speech.write(self.language, "preview", restaurant=cart["restaurant_name"],
                              lines=_lines(cart["items"]), total=cart["total"], eta=cart["eta_minutes"])]
         if preview["ack_reasons"]:
             text.append(speech.write(self.language, "note", concerns=self.concerns(preview)))
-        yield self.say("\n".join([*text, speech.write(self.language, "ask")]))
+        # `card` tells the web app that its preview card already shows this.
+        yield {**self.say("\n".join([*text, speech.write(self.language, "ask")])), "card": True}
 
     # ---------- everything else, led by the model ----------
 

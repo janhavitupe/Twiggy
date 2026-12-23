@@ -233,3 +233,48 @@ def test_logged_in_users_cannot_see_each_others_carts_or_orders(account, dish):
     assert second.get(f"/api/orders/{order}").status_code == 404
     assert second.post(f"/api/orders/{order}/cancel").status_code == 404
     assert first.get(f"/api/orders/{order}").status_code == 200
+
+
+# ---------- the web app on its own domain ----------
+
+WEB = "https://genie.example"
+
+
+@pytest.fixture
+def web(db_url, issuer, monkeypatch):
+    monkeypatch.setenv("WEB_ORIGIN", f"{WEB}/")
+    with serve(create_app(db_url, neon_auth=NeonAuth(f"{issuer}/db/auth"))) as base:
+        with httpx.Client(base_url=base, headers={"Origin": WEB}, timeout=20) as http:
+            yield http
+
+
+def test_cors_allows_only_the_web_app(web, url):
+    ask = {"Access-Control-Request-Method": "PUT", "Access-Control-Request-Headers": "authorization,content-type"}
+    allowed = web.options("/api/profile", headers=ask)
+    assert allowed.status_code == 200 and allowed.headers["access-control-allow-origin"] == WEB
+    assert "access-control-allow-credentials" not in allowed.headers
+    for other in ("https://evil.example", "https://genie.example.evil.example", "http://genie.example", "null"):
+        for reply in (web.options("/api/profile", headers={**ask, "Origin": other}),
+                      web.get("/health", headers={"Origin": other})):
+            assert "access-control-allow-origin" not in reply.headers, other
+    assert "access-control-allow-origin" not in httpx.get(f"{url}/health", headers={"Origin": WEB}).headers
+
+
+def test_web_app_session_travels_in_a_header(web):
+    body = {"email": f"{uuid.uuid4().hex}@example.com", "password": PASSWORD, "name": "Asha"}
+    session = web.post("/api/auth/signup", json=body).json()["session"]
+    web.cookies.clear()
+    assert web.get("/api/profile").status_code == 401
+    web.headers["Authorization"] = f"Bearer {session}"
+    web.put("/api/profile", json=PROFILE).raise_for_status()
+    assert web.get("/api/chat").json()["messages"] == []
+    assert web.get("/api/orders/latest").status_code == 404
+    token = web.post("/api/tokens").json()["token"]
+    assert web.get("/api/chat", headers={"Authorization": f"Bearer {token}"}).status_code == 401
+    web.post("/api/auth/logout").raise_for_status()
+    assert web.get("/api/profile").status_code == web.get("/api/chat").status_code == 401
+
+
+def test_session_is_not_in_the_body_for_other_origins(web):
+    body = {"email": f"{uuid.uuid4().hex}@example.com", "password": PASSWORD, "name": "Asha"}
+    assert "session" not in web.post("/api/auth/signup", json=body, headers={"Origin": "https://evil.example"}).json()
