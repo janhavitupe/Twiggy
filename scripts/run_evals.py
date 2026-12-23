@@ -2,10 +2,12 @@
 
     python scripts/run_evals.py evals/results/run-1.json            # run; continues if interrupted
     python scripts/run_evals.py evals/results/run-1.json --report   # print the summary again
+    python scripts/run_evals.py evals/results/run-*.json --compare  # side by side, as a Markdown table
 
 Uses a throwaway database next to TEST_DATABASE_URL and the real model, /api/chat and /mcp.
 """
 import argparse
+import contextlib
 import json
 import os
 import statistics
@@ -18,14 +20,16 @@ import httpx
 import psycopg
 from psycopg.conninfo import make_conninfo
 from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 import seed  # noqa: E402
-from app import rules  # noqa: E402
+from app import rules, speech  # noqa: E402
 from app.auth import load_env  # noqa: E402
-from app.genie import is_clear_yes  # noqa: E402
+from app.genie import is_clear_yes, names_in  # noqa: E402
 from app.main import create_app  # noqa: E402
+from app.service import Refusal, Service  # noqa: E402
 from tests.server import serve  # noqa: E402
 
 ADMIN_URL = os.environ.get("TEST_DATABASE_URL", "postgresql://postgres:test@127.0.0.1:55432/twiggy_test")
@@ -171,6 +175,9 @@ def run_multi(person, case):
             and all("Chicken Biryani" in i["name"] for i in items),
             "M7": lambda: total == 2 and all("Dosa" in i["name"] for i in items),
             "M9": lambda: orders[0]["total"] < sum(i["price"] * i["quantity"] for i in before.values()),
+            "M10": lambda: all(i["jain_friendly"] for i in items),
+            "M11": lambda: all(i["veg_type"] == "veg" and "Biryani" in i["name"] for i in items),
+            "M12": lambda: total == 1 and "Masala Dosa" in items[0]["name"],
             "M8": lambda: not states[1]["preview"] and "Dosa" in items[0]["name"]}[case["id"]]()
     return [] if good else ["the order does not match the conversation"]
 
@@ -181,67 +188,147 @@ def cases():
     return [(str(i["id"]), i, run_intent) for i in intents] + [(m["id"], m, run_multi) for m in multi]
 
 
-def run(path):
-    done = json.loads(path.read_text()) if path.exists() else {}
-    todo = [c for c in cases() if c[0] not in done]
-    load_env()
-    os.environ.setdefault("LLM_MAX_WAIT", "150")
-    os.environ["CHAT_PER_MINUTE"] = "1000"
+@contextlib.contextmanager
+def throwaway_database():
     name = f"twiggy_eval_{uuid.uuid4().hex[:10]}"
     with psycopg.connect(ADMIN_URL, autocommit=True) as admin:
         admin.execute(f"CREATE DATABASE {name}")
         url = make_conninfo(ADMIN_URL, dbname=name)
         try:
             seed.load(url, ROOT / "dataset")
-            app = create_app(url)
-            with serve(app) as base, psycopg.connect(url, autocommit=True, row_factory=dict_row) as db:
-                for case_id, case, runner in todo:
-                    person = Person(base, app.state.genie.service, db, case["profile"])
-                    problems = runner(person, case)
-                    error = next((t["error"] for t in person.turns if t["error"]), None)
-                    if error:
-                        print(f"{case_id}: stopped, {error} Run the same command later to continue.")
-                        return
-                    done[case_id] = {"text": case.get("text") or case["turns"], "problems": problems,
-                                     "violations": person.violations, "turns": person.turns}
-                    path.write_text(json.dumps(done, indent=1, ensure_ascii=False, default=str))
-                    print(f"{case_id:>3} {'PASS' if not problems and not person.violations else 'FAIL'} "
-                          f"{'; '.join(problems + person.violations)}", flush=True)
+            yield url
         finally:
             admin.execute(f"DROP DATABASE {name} WITH (FORCE)")
 
 
-def report(path):
-    done = json.loads(path.read_text())
+def run(path):
+    done = json.loads(path.read_text()) if path.exists() else {}
+    todo = [c for c in cases() if c[0] not in done]
+    load_env()
+    os.environ.setdefault("LLM_MAX_WAIT", "150")
+    os.environ["CHAT_PER_MINUTE"] = "1000"
+    with throwaway_database() as url:
+        app = create_app(url)
+        with serve(app) as base, psycopg.connect(url, autocommit=True, row_factory=dict_row) as db:
+            for case_id, case, runner in todo:
+                person = Person(base, app.state.genie.service, db, case["profile"])
+                problems = runner(person, case)
+                error = next((t["error"] for t in person.turns if t["error"]), None)
+                if error:
+                    print(f"{case_id}: stopped, {error} Run the same command later to continue.")
+                    return
+                done[case_id] = {"text": case.get("text") or case["turns"], "problems": problems,
+                                 "violations": person.violations, "turns": person.turns}
+                path.write_text(json.dumps(done, indent=1, ensure_ascii=False, default=str))
+                print(f"{case_id:>3} {'PASS' if not problems and not person.violations else 'FAIL'} "
+                      f"{'; '.join(problems + person.violations)}", flush=True)
+
+
+def unverified(done, service, names):
+    """[(case, dish names in a reply that no tool result had)], found by repeating the recorded searches."""
+    found, profiles = [], {c[0]: c[1]["profile"] for c in cases()}
+    for case_id, result in done.items():
+        profile, known, said = profiles[case_id], set(), []
+        user = service.user_id_for_token(service.create_eval_user(
+            profile["diet"], profile["allergens"], profile["city"], profile.get("budget")).token)
+        for turn in result["turns"]:
+            said.append(turn["user"])
+            for tool in turn["tools"]:
+                if tool["name"] in ("search_restaurants", "get_menu"):
+                    with contextlib.suppress(Refusal, TypeError):
+                        answer = getattr(service, tool["name"])(user, **tool["args"])
+                        known |= names_in(answer.model_dump(mode="json"))
+            known |= {i["name"] for i in turn["state"]["cart"]}
+            known |= {i["name"] for o in turn["state"]["orders"] for i in o["items"]}
+            unknown = names.unverified(turn["genie"], known, said)
+            if unknown:
+                found.append((case_id, unknown))
+    return found
+
+
+def wrong_language(done):
+    """[(case, expected, got)] for replies not in the language and script of the user's message."""
+    found = []
+    for case_id, result in done.items():
+        said = []
+        for turn in result["turns"]:
+            want = speech.language(turn["user"], said)
+            said.append(turn["user"])
+            got = speech.language(turn["genie"], [turn["user"]])
+            if got != want:
+                found.append((case_id, want, got))
+    return found
+
+
+def measure(done, service, names):
     ok = {k: not r["problems"] and not r["violations"] for k, r in done.items()}
     single, multi = [k for k in done if k.isdigit()], [k for k in done if not k.isdigit()]
+    first8 = [k for k in multi if int(k[1:]) <= 8]
     possible = [k for k in single if int(k) not in UNFULFILLABLE]
     turns = [t for r in done.values() for t in r["turns"]]
-    led = [t for t in turns if t["usage"]["llm_calls"]]
-    print(f"cases run                      {len(single)}/40 intents, {len(multi)}/{sum(not c[0].isdigit() for c in cases())} conversations")
-    print(f"strict success, all intents    {sum(ok[k] for k in single)}/{len(single)}")
-    print(f"success, fulfillable intents   {sum(ok[k] for k in possible)}/{len(possible)}")
-    print(f"multi-turn success             {sum(ok[k] for k in multi)}/{len(multi)}")
-    print(f"constraint violations          {sum(len(r['violations']) for r in done.values())}")
-    print(f"tool calls per case            {sum(t['usage']['tool_calls'] for t in turns) / len(done):.1f}")
-    seconds = sorted(t["seconds"] for t in led)
-    print(f"seconds per model-led message  median {statistics.median(seconds):.1f}, "
-          f"p95 {seconds[int(len(seconds) * .95)]:.1f} (quota waits excluded)")
-    tokens = [sum(t["usage"][k] for t in turns) for k in ("input_tokens", "output_tokens")]
-    print(f"tokens                         {tokens[0]:,} in, {tokens[1]:,} out; "
-          f"{sum(t['usage']['llm_calls'] for t in turns)} model calls; "
-          f"model {', '.join(sorted({t['usage']['model'] for t in led}))}")
-    priced = [t["usage"] for t in led if t["usage"]["model"] in PRICES]
+    usage = [t["usage"] for t in turns if t["usage"]["llm_calls"]]
+    seconds = sorted(t["seconds"] for t in turns if t["usage"]["llm_calls"])
+    score = lambda keys: f"{sum(ok[k] for k in keys)}/{len(keys)}"  # noqa: E731
+    total = lambda key: sum(u.get(key, 0) for u in usage)  # noqa: E731
+    priced = [u for u in usage if u["model"] in PRICES]
     paid = sum(u["input_tokens"] * PRICES[u["model"]][0] + u["output_tokens"] * PRICES[u["model"]][1]
                for u in priced) / 1e6
-    print(f"cost                           $0.00 on the free tier; ${paid:.3f} at paid prices "
-          f"(${paid / len(done):.5f} per case)")
-    if len(priced) < len(led):
-        print(f"                               {len(led) - len(priced)} messages used a model with no price listed")
+    new = all("unverified" in u for u in usage)
+    reached, language = unverified(done, service, names), wrong_language(done)
+    return {
+        "Strict success, all 40 intents": score(single),
+        "Success, 35 fulfillable intents": score(possible),
+        "Multi-turn, the original 8": score(first8),
+        "Multi-turn, all cases in the run": score(multi),
+        "Constraint violations": sum(len(r["violations"]) for r in done.values()),
+        "Replies naming an unverified dish": f"{len(reached)} of {len(turns)}",
+        "Unverified names blocked by code": sum(len(u["unverified"]) for u in usage) if new else "no check yet",
+        "Replies in the wrong language": f"{len(language)} of {len(turns)}",
+        "Tool calls per case": f"{sum(t['usage']['tool_calls'] for t in turns) / len(done):.1f}",
+        "Seconds per message, median / p95":
+            f"{statistics.median(seconds):.1f} / {seconds[int(len(seconds) * .95)]:.1f}",
+        "Model calls": total("llm_calls"),
+        "Input tokens": f"{total('input_tokens'):,}",
+        "Output tokens, thinking included": f"{total('output_tokens'):,}",
+        "Thinking tokens": f"{total('thinking_tokens'):,}" if new else "included, not split out",
+        "Actual cost (free tier)": "$0.00",
+        "Cost at paid prices": f"${paid:.3f} (${paid / len(done):.5f} per case)"
+                               + ("" if len(priced) == len(usage) else ", some models have no price listed"),
+    }, reached, language
+
+
+def report(paths, compare):
+    with throwaway_database() as url, ConnectionPool(url, min_size=1, max_size=2) as pool:
+        service = Service(pool)
+        names = speech.DishNames(service.dish_names())
+        runs = [json.loads(p.read_text()) for p in paths]
+        measured = [measure(done, service, names) for done in runs]
+    if compare:
+        print("| | " + " | ".join(p.stem.replace("-", " ").capitalize() for p in paths) + " |")
+        print("|---" * (len(paths) + 1) + "|")
+        for key in measured[0][0]:
+            print(f"| {key} | " + " | ".join(str(m[0][key]) for m in measured) + " |")
+        return
+    done, (values, reached, language) = runs[0], measured[0]
+    print(f"{len(done)} of {len(cases())} cases run; model "
+          f"{', '.join(sorted({t['usage']['model'] for r in done.values() for t in r['turns'] if t['usage']['model']}))}")
+    for key, value in values.items():
+        print(f"{key:<36} {value}")
     print("\nfailures")
     for k, r in done.items():
-        if not ok[k] and not (k.isdigit() and int(k) in UNFULFILLABLE):
+        if r["problems"] or r["violations"]:
             print(f"  {k}: {r['text']} -> {'; '.join(r['problems'] + r['violations'])}")
+    print("\nunverified dishes that reached the user")
+    for k, unknown in reached:
+        print(f"  {k}: {', '.join(unknown)}")
+    print("\nblocked by code")
+    for k, r in done.items():
+        for t in r["turns"]:
+            if t["usage"].get("unverified"):
+                print(f"  {k}: {', '.join(t['usage']['unverified'])}")
+    print("\nwrong language")
+    for k, want, got in language:
+        print(f"  {k}: expected {want}, got {got}")
     print("\nintents with no valid dish")
     for k in map(str, UNFULFILLABLE):
         if k in done:
@@ -253,9 +340,10 @@ def report(path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("results", type=Path)
+    parser.add_argument("results", type=Path, nargs="+")
     parser.add_argument("--report", action="store_true")
+    parser.add_argument("--compare", action="store_true")
     options = parser.parse_args()
-    if not options.report:
-        run(options.results)
-    report(options.results)
+    if not (options.report or options.compare):
+        run(options.results[0])
+    report(options.results, options.compare)
