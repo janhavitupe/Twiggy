@@ -209,6 +209,7 @@ def run(path):
     load_env()
     os.environ.setdefault("LLM_MAX_WAIT", "150")
     os.environ["CHAT_PER_MINUTE"] = "1000"
+    os.environ["GEMINI_BACKUP_MODEL"] = ""  # score one model, never a mix
     with throwaway_database() as url:
         app = create_app(url)
         with serve(app) as base, psycopg.connect(url, autocommit=True, row_factory=dict_row) as db:

@@ -48,7 +48,7 @@ class Reply:
 async def _events(url, headers, payload):
     """POST and yield each JSON object of a server-sent event stream."""
     try:
-        async with httpx2.AsyncClient(timeout=httpx2.Timeout(60, connect=10)) as http:
+        async with httpx2.AsyncClient(timeout=httpx2.Timeout(25, connect=10)) as http:
             async with http.stream("POST", url, headers=headers, json=payload) as response:
                 if response.status_code != 200:
                     body = (await response.aread()).decode(errors="replace")
@@ -185,12 +185,12 @@ class Chain:
 
     @property
     def names(self):
-        return [p.name for p in self.providers]
+        return list(dict.fromkeys(p.name for p in self.providers))
 
     async def stream(self, system, messages, tools):
         reasons = []
         now = time.monotonic()
-        ready = [p for p in self.providers if self.skip_until.get(p.name, 0) <= now]
+        ready = [p for p in self.providers if self.skip_until.get(id(p), 0) <= now]
         for provider in ready or self.providers:
             waited, attempts = 0.0, 0
             while True:
@@ -212,15 +212,18 @@ class Chain:
                         break
                     waited += wait
                     await asyncio.sleep(wait)
-            self.skip_until[provider.name] = time.monotonic() + 60
+            self.skip_until[id(provider)] = time.monotonic() + 60
         raise LLMUnavailable("; ".join(reasons) or "no provider is configured")
 
 
 def from_env():
-    """GEMINI_API_KEY first, then the optional FALLBACK_LLM_* provider."""
+    """Gemini, then a second Gemini model (each has its own free quota), then FALLBACK_LLM_*."""
     env, providers = os.environ.get, []
     if env("GEMINI_API_KEY"):
         providers.append(Gemini(env("GEMINI_API_KEY"), env("GEMINI_MODEL", "gemini-3.5-flash-lite")))
+        backup = env("GEMINI_BACKUP_MODEL", "gemini-3.1-flash-lite")
+        if backup:
+            providers.append(Gemini(env("GEMINI_API_KEY"), backup))
     if env("FALLBACK_LLM_API_KEY") and env("FALLBACK_LLM_BASE_URL") and env("FALLBACK_LLM_MODEL"):
         providers.append(OpenAICompatible(env("FALLBACK_LLM_NAME", "a backup AI provider"),
                                           env("FALLBACK_LLM_BASE_URL"), env("FALLBACK_LLM_API_KEY"),

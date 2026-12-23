@@ -1,4 +1,5 @@
 """Genie's ordering rules, with a scripted stand-in for the model and the real server and tools."""
+import asyncio
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -509,3 +510,35 @@ def test_bill_shows_spice_but_the_model_input_is_unchanged(person, dish):
     assert shown["cart"]["items"][0]["spice_level"] == ok["spice_level"]
     result = json.loads(me.llm.seen[1])[1][-1]["results"][0]["content"]
     assert result["items"] and "spice_level" not in result["items"][0]
+
+
+def test_copied_tags_are_removed(person):
+    me = person()
+    assert me("hi", "What would you like?\n<reply_in>English</reply_in>") == "What would you like?"
+    assert me("hi", "Hello there. <reply_in>Hinglish: Hindi in Latin letters") == "Hello there."
+
+
+def test_backup_gemini_model_has_its_own_turn(monkeypatch):
+    from app.llm import from_env
+    for name in ("FALLBACK_LLM_API_KEY", "GEMINI_MODEL", "GEMINI_BACKUP_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    chain = from_env()
+    assert len(chain.providers) == 2 and chain.names == ["Google Gemini"]
+    first, second = chain.providers
+
+    async def out_of_quota(*_):
+        raise _Retry("daily quota", None)
+        yield
+
+    async def answers(*_):
+        yield Reply("hi", model=second.model)
+    first.stream, second.stream = out_of_quota, answers
+
+    async def ask():
+        return [r async for r in chain.stream("", [], [])][-1].model
+    for _ in range(2):  # the second time the first model is skipped, not the whole of Gemini
+        assert asyncio.run(ask()) == "gemini-3.1-flash-lite"
+    assert id(first) in chain.skip_until and id(second) not in chain.skip_until
+    monkeypatch.setenv("GEMINI_BACKUP_MODEL", "")
+    assert len(from_env().providers) == 1
