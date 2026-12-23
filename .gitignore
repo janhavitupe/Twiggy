@@ -6,3 +6,7 @@ __pycache__/
 .env.*
 node_modules/
 .neon
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.vercel

@@ -1,7 +1,15 @@
 # Twiggy Genie
 
-Order food from any AI assistant over MCP. **Work in progress:** the commerce rules, REST API and MCP
-server are built. The Genie web app and evals are not.
+Order food by chatting: from any AI assistant over MCP, or with Genie, Twiggy's own web agent, which uses
+the same MCP tools. Diet, allergy, budget and confirmation rules are enforced in code, not in a prompt.
+
+| Folder | What it is |
+|---|---|
+| `app/` | FastAPI: the commerce rules, REST API, MCP server at `/mcp`, and Genie |
+| `web/` | The Genie web app (Next.js) |
+| `evals/`, `scripts/run_evals.py` | End-to-end evals and their saved results |
+| `ARCHITECTURE.md` | How it fits together, and why |
+| `dataset/` | 120 restaurants, 3,000 dishes and 40 sample intents |
 
 ## Run
 
@@ -10,7 +18,14 @@ python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 npm install && npx neon@latest deploy   # writes .env.local; or export DATABASE_URL yourself
 python seed.py dataset
-uvicorn --factory app.main:create_app
+WEB_ORIGIN=http://localhost:3000 uvicorn --factory app.main:create_app
+```
+
+And the web app, in a second terminal:
+
+```bash
+cd web && npm install
+NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev   # http://localhost:3000
 ```
 
 | Variable | Default | Meaning |
@@ -21,14 +36,27 @@ uvicorn --factory app.main:create_app
 | `ORDER_SPEED` | `1` | How fast orders move after the first two minutes. `20` delivers in under 5 minutes |
 | `ALLOWED_HOSTS` | localhost only | Host names `/mcp` accepts, comma-separated. On Railway the `up.railway.app` name is added automatically, so set this only for a custom domain |
 | `EVAL_TOKENS_PER_MINUTE` | `60` | Limit on `/api/eval/token` per client IP |
+| `GEMINI_API_KEY` | none | Genie's model. Without it the chat says its AI service is unavailable |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | |
+| `FALLBACK_LLM_API_KEY`, `_BASE_URL`, `_MODEL`, `_NAME` | none | Optional second provider with an OpenAI-compatible API, used when Gemini fails |
+| `LLM_MAX_WAIT` | `8` | Seconds to wait out a rate limit before trying the fallback or giving up |
+| `CHAT_PER_MINUTE` | `20` | Chat messages per user per minute |
+| `WEB_ORIGIN` | none | The web app's address, e.g. `https://twiggy-genie.vercel.app`. The only origin that gets CORS headers |
+| `NEON_AUTH_ORIGIN` | `http://localhost:3000` | Origin sent to Neon Auth. It must be one Neon Auth trusts |
+| `NEXT_PUBLIC_API_URL` | required by `web/` | The API's address, read when the web app is built |
 
 ## Sign up and log in
 
-[Neon Auth](https://neon.com/docs/auth/overview) holds accounts and passwords. Sign in there, then send
-its access token (15 minutes) as `Authorization: Bearer <token>`:
+In the web app, or with `POST /api/auth/signup` and `/api/auth/login`. [Neon
+Auth](https://neon.com/docs/auth/overview) stores the hashed passwords; Twiggy passes them on and keeps
+nothing. Login attempts are limited per account and per IP.
 
-1. `PUT /api/profile` saves diet, allergens, city, address and default budget.
-2. `POST /api/tokens` returns a 90-day token to paste into an MCP client.
+A login lasts 7 days. The API sets an HttpOnly cookie. The web app is on another domain, where Safari
+blocks such cookies, so it gets the session in the login response and sends it in the `Authorization`
+header instead. It keeps it in `localStorage`, which a script injected into the page could read; the page's
+Content-Security-Policy lets it connect only to the API. The API stores only a hash of the session.
+
+To use your own account in an MCP client, `POST /api/tokens` while logged in returns a 90-day token.
 
 ## Get a test token
 
@@ -44,14 +72,22 @@ to `http://localhost:8000/mcp` (Streamable HTTP) with the header `Authorization:
 
 ```bash
 docker run -d --name twiggy-test-pg -e POSTGRES_PASSWORD=test -e POSTGRES_DB=twiggy_test \
-  -p 127.0.0.1:55432:5432 postgres:17-alpine
+  -p 127.0.0.1:55432:5432 postgres:18-alpine
 pytest
 ```
 
+`cd web && npm test` runs the web app's tests. GitHub Actions runs all of it, plus both builds, on every push.
+
 Each run creates and drops its own database. Set `TEST_DATABASE_URL` to use another server.
 
-With a server running, `python scripts/smoke_test.py http://localhost:8000` orders and cancels through
-the official MCP client. It also works against a deployed URL.
+Against a running server, local or live (the web address is optional):
+
+```bash
+python scripts/smoke_test.py https://YOUR-API.up.railway.app https://YOUR-APP.vercel.app
+```
+
+It orders and cancels through the official MCP client, then signs up, logs in and orders through Genie. It
+leaves a test user and a `twiggy-smoke-...@example.com` account behind.
 
 `python scripts/auth_smoke_test.py http://localhost:8000` checks sign-up, login and a user's own MCP token
 against Neon Auth. It leaves one `twiggy-smoke-...@example.com` account behind.
@@ -67,7 +103,7 @@ railway login --browserless
 railway init --name twiggy
 railway add --service twiggy
 railway variable set --service twiggy --skip-deploys PORT=8000 ORDER_SPEED=20
-for name in DATABASE_URL NEON_AUTH_BASE_URL NEON_AUTH_JWKS_URL; do
+for name in DATABASE_URL NEON_AUTH_BASE_URL NEON_AUTH_JWKS_URL GEMINI_API_KEY; do
   .venv/bin/dotenv -f .env.local get $name | railway variable set --service twiggy --skip-deploys --stdin $name
 done
 railway domain --service twiggy --port 8000
@@ -81,6 +117,92 @@ keeps calling it, which would stop Neon from going idle. The app refuses to star
 Rate limits are kept in memory, so run one replica. On the free plan the service sleeps when idle, and the
 first request may get a 502.
 
+Run `python seed.py dataset` again before deploying a version that changes `schema.sql`. It adds missing
+tables and refreshes the catalogue; it does not touch users or orders.
+
+## Deploy the web app to Vercel
+
+```bash
+cd web
+npx vercel link
+printf https://YOUR-API.up.railway.app | npx vercel env add NEXT_PUBLIC_API_URL production
+npx vercel --prod
+railway variable set --service twiggy WEB_ORIGIN=https://YOUR-APP.vercel.app   # restarts the API
+```
+
+Only that exact address may call the API from a browser, so Vercel's preview deployments cannot.
+
+## Undo a bad deploy
+
+- **API:** in Railway, open Deployments, choose the last good one and Rollback. Or `git switch --detach
+  GOOD_COMMIT && railway up --service twiggy`, then `git switch main`.
+- **Web app:** `cd web && npx vercel rollback GOOD_DEPLOYMENT_URL`.
+- **Database:** nothing to undo. Schema changes so far only add tables, which older versions ignore.
+
 ## Evals
 
-Not built yet.
+```bash
+python scripts/run_evals.py evals/results/run-5.json             # needs the test Postgres and GEMINI_API_KEY
+python scripts/run_evals.py evals/results/run-*.json --compare   # the table below
+```
+
+Each case is a fresh user talking to the real `/api/chat`, model and MCP tools. Scores come from tool calls
+and the database, not from Genie's wording. If a preview is expected, the script checks that no order exists,
+says "yes" and checks that exactly one does. An interrupted run continues where it stopped.
+
+**These are not results on unseen cases.** The fixes after run 1 were made after reading its failures, on these
+same cases, and so were the later ones. Run 4 is the final run; nothing was tuned after it.
+
+| | Run 1 | Run 2 | Run 3 | Run 4 |
+|---|---|---|---|---|
+| Strict success, all 40 intents | 33/40 | 35/40 | 35/40 | 35/40 |
+| Success, 35 fulfillable intents | 33/35 | 35/35 | 35/35 | 35/35 |
+| Multi-turn, the original 8 | 7/8 | 7/8 | 7/8 | 8/8 |
+| Multi-turn, all cases in the run | 7/8 | 8/9 | 9/12 | 11/12 |
+| Constraint violations | 0 | 0 | 0 | 0 |
+| Replies naming an unverified dish | 13 of 96 | 13 of 101 | 0 of 107 | 0 of 107 |
+| Unverified names blocked by code | no check yet | no check yet | 0 | 0 |
+| Replies in the wrong language | 18 of 96 | 18 of 101 | 0 of 107 | 0 of 107 |
+| Tool calls per case | 3.1 | 3.5 | 4.0 | 4.0 |
+| Seconds per message, median / p95 | 5.9 / 16.4 | 5.5 / 21.4 | 4.8 / 12.3 | 4.8 / 11.0 |
+| Model calls | 169 | 186 | 193 | 190 |
+| Input tokens | 377,139 | 469,800 | 524,415 | 514,208 |
+| Output tokens, thinking included | 3,529 | 4,035 | 4,261 | 4,201 |
+| Thinking tokens | included, not split out | included, not split out | 0 | 0 |
+| Actual cost (free tier) | $0.00 | $0.00 | $0.00 | $0.00 |
+| Cost at paid prices | $0.122 ($0.00254 per case) | $0.151 ($0.00308 per case) | $0.168 ($0.00323 per case) | $0.165 ($0.00317 per case) |
+
+What changed between runs:
+
+- **Run 1:** the first full run, saved before any change.
+- **Run 2:** "jain", "veg", "lunch" and "dinner" no longer make a search come up empty. Prompt edits on what to
+  search for and how to swap a dish. New case: M9, "make it cheaper".
+- **Run 3:** code finds real alternatives after an empty search and drops sentences naming unknown dishes. Replies
+  follow the language and script of the latest message. New cases: M10 and M11 (a non-veg user asks for
+  jain or veg food) and M12 (Hindi script).
+- **Run 4:** searches are always made in Latin letters, which fixed M12. M11 moved from Delhi to Mumbai
+  because the test was wrong: no restaurant in Delhi sells biryani.
+
+What still fails:
+
+- **Intents 5, 15, 20, 29 and 34** ask for something no open restaurant can supply (paneer biryani, chicken
+  biryani, a dessert under ₹150). In all four runs Genie searched, said it was not available and put nothing in
+  the cart. They count as failures in the strict score because no order results.
+- **M9, "yes but make it cheaper"**, in run 4. The cheaper dish was at another restaurant, so Genie asked before
+  switching. The scripted "yes" answered that question, and the conversation ended at a new preview.
+- **M8, "yes" to a clarifying question**, failed in run 3 and passed in run 4 with no change aimed at it. In run 3
+  Genie asked "North Indian or Chinese?", took "yes" as a choice and showed a preview. Nothing was ordered,
+  but it should have asked again. The model's answers vary between runs, so one pass does not prove it fixed.
+
+Notes on the numbers:
+
+- An unverified dish is one named in a reply that no tool had returned in that chat. Runs 1 and 2 had no such
+  check, so their counts come from repeating their recorded searches. In runs 3 and 4 code had nothing to
+  block: given real alternatives, the model stopped inventing them.
+- Output tokens include Gemini's thinking tokens in every run. Runs 1 and 2 did not list them separately;
+  in runs 3 and 4 they were 0, the default for this model.
+- Paid price: $0.30 per million input tokens and $2.50 per million output tokens for `gemini-3.5-flash-lite`,
+  from [Google's price list](https://aistudio.google.com/docs/pricing), read on 2026-12-22.
+- Seconds leave out waits for the free tier's rate limit. Runs 2 and 4 were interrupted and continued.
+- Case-by-case reports and full transcripts are in `evals/results/`.
+

@@ -51,6 +51,24 @@ CREATE TABLE IF NOT EXISTS api_tokens (
   expires_at timestamptz NOT NULL
 );
 
+-- Browser logins. Keyed by Neon Auth user, because a profile comes after sign-up.
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash   text PRIMARY KEY,
+  auth_user_id text NOT NULL,
+  expires_at   timestamptz NOT NULL
+);
+
+-- One Genie conversation per user. `pending` holds the open preview, delivery address included, so a page
+-- reload can show it again. None of that address goes to the model.
+CREATE TABLE IF NOT EXISTS chats (
+  user_id    uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  messages   jsonb NOT NULL DEFAULT '[]',       -- what the user sees, last 40
+  pending    jsonb,                             -- the preview waiting for a yes
+  recent     jsonb NOT NULL DEFAULT '[]',       -- tool results from the last search only
+  known      jsonb NOT NULL DEFAULT '[]',       -- dish and restaurant names tools returned in this chat
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
 -- One live cart per user, from one restaurant.
 CREATE TABLE IF NOT EXISTS carts (
   user_id       uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
