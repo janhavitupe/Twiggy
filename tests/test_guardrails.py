@@ -272,16 +272,40 @@ def test_query_words_must_match_one_field(service, user):
     assert all("Chicken Biryani" in d.name for r in result.restaurants for d in r.dishes)
 
 
-@pytest.mark.parametrize("diet, query, ignored", [
-    ("jain", "jain lunch", ["jain", "lunch"]), ("veg", "vegetarian dinner", ["vegetarian", "dinner"]),
-    ("veg", "chinese food", ["food"]), ("veg", "street food", []), ("veg", "masala dosa", [])])
-def test_filler_words_do_not_hide_results(service, user, diet, query, ignored):
-    result = service.search_restaurants(user(diet), query)
-    assert result.restaurants and result.ignored_words == ignored
+@pytest.mark.parametrize("diet, query, applied, ignored", [
+    ("jain", "jain lunch", ["jain"], ["lunch"]), ("veg", "vegetarian dinner", ["veg"], ["dinner"]),
+    ("veg", "chinese food", [], ["food"]), ("veg", "street food", [], []),
+    ("veg", "masala dosa", [], []), ("nonveg", "veg thali", ["veg"], [])])
+def test_words_that_are_not_names_do_not_hide_results(service, user, diet, query, applied, ignored):
+    result = service.search_restaurants(user(diet, city="Chennai" if "thali" in query else "Bengaluru"), query)
+    assert result.restaurants, result.no_match_reason
+    assert (result.applied_diet_words, result.ignored_words) == (applied, ignored)
 
 
-@pytest.mark.parametrize("diet, query", [
-    ("veg", "jain dinner"), ("nonveg", "vegetarian food"), ("veg", "gluten free dinner"), ("veg", "sushi")])
-def test_unmet_words_are_never_dropped(service, user, diet, query):
-    """Dropping these would return dishes that break what the user asked for."""
-    assert service.search_restaurants(user(diet), query).no_match_reason.code == "NOTHING_MATCHES"
+@pytest.mark.parametrize("query", ["veg", "veg food", "vegetarian dinner", "jain", "jain food", "Jain lunch"])
+@pytest.mark.parametrize("diet", ["nonveg", "eggetarian", "veg"])
+def test_asking_for_veg_or_jain_gives_only_that(service, user, db, diet, query):
+    """The profile does not enforce these words, so the search must."""
+    kinds = {d["id"]: d for d in db.execute("SELECT * FROM dishes")}
+    result = service.search_restaurants(user(diet), query, limit=20)
+    found = [kinds[d.dish_id] for r in result.restaurants for d in r.dishes]
+    assert found
+    assert all(d["veg_type"] == "veg" for d in found)
+    if "jain" in query.lower():
+        assert all(d["jain_friendly"] for d in found)
+
+
+@pytest.mark.parametrize("query", ["non veg", "Non-Veg food", "nonveg dinner", "non vegetarian"])
+def test_non_veg_is_not_read_as_veg(service, user, query):
+    result = service.search_restaurants(user("nonveg"), query)
+    assert result.restaurants and result.applied_diet_words == ["nonveg"]
+    assert all(d.veg_type == "nonveg" for r in result.restaurants for d in r.dishes)
+    assert service.search_restaurants(user("veg"), query).no_match_reason.code == "DIET_CONFLICT"
+
+
+@pytest.mark.parametrize("query, code", [
+    ("jain chicken biryani", "REQUESTED_DIET"), ("gluten free dinner", "NOTHING_MATCHES"),
+    ("vegan food", "NOTHING_MATCHES"), ("sushi", "NOTHING_MATCHES")])
+def test_words_we_cannot_honour_are_never_dropped(service, user, query, code):
+    result = service.search_restaurants(user("nonveg", city="Chennai"), query)
+    assert result.restaurants == [] and result.no_match_reason.code == code

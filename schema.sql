@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS chats (
   messages   jsonb NOT NULL DEFAULT '[]',       -- what the user sees, last 40
   pending    jsonb,                             -- the preview waiting for a yes
   recent     jsonb NOT NULL DEFAULT '[]',       -- tool results from the last search only
+  known      jsonb NOT NULL DEFAULT '[]',       -- dish and restaurant names tools returned in this chat
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 

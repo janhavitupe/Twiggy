@@ -1,9 +1,11 @@
 """Genie's ordering rules, with a scripted stand-in for the model and the real server and tools."""
 import json
+import re
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
+from app import speech
 from app.auth import NeonAuth
 from app.genie import MAX_TOOL_CALLS, is_clear_yes, scrub
 from app.llm import Call, Chain, Gemini, LLMUnavailable, OpenAICompatible, Reply, _Retry
@@ -388,3 +390,80 @@ def test_history_converts_between_providers():
     out = OpenAICompatible("b", "http://x", "k", "m")._messages(turn)
     assert out[0]["tool_calls"][0]["function"] == {"name": "view_cart", "arguments": '{"a": 1}'}
     assert Gemini("k", "m")._content({**turn, "provider": "b"})["parts"][0]["functionCall"]["name"] == "view_cart"
+
+
+# ---------- dish names and language ----------
+
+NAMES = speech.DishNames(["Paneer Biryani", "Egg Fried Rice", "Mutton Biryani", "Masala Dosa (Regular)",
+                          "Medu Vada", "Veg Dum Biryani", "Butter Chicken"])
+
+
+@pytest.mark.parametrize("reply, known, user, unknown", [
+    ("How about a Masala Dosa?", ["Masala Dosa (Regular)"], "", []),
+    ("How about a masala dosa?", [], "", ["masala dosa"]),
+    ("Would you like chicken fried rice?", ["Egg Fried Rice"], "", ["chicken fried rice"]),
+    ("Sorry, no chicken biryani.", [], "chicken biryani for two", []),
+    ("Try mutton biryani instead?", [], "chicken biryani", ["mutton biryani"]),
+    ("Medu Vada, Masala Dosa or a lassi?", ["Medu Vada", "Masala Dosa"], "", ["lassi"]),
+    ("North Indian, Chinese or Biryani? Something with paneer or chicken?", [], "", []),
+    ("I found one at Dosa Junction 7.", ["Dosa Junction 7"], "", [])])
+def test_unverified_dish_names(reply, known, user, unknown):
+    assert NAMES.unverified(reply, known, [user]) == unknown
+
+
+def test_made_up_dish_is_replaced_by_a_real_alternative(person, db):
+    me = person(city="Delhi", diet="nonveg", allergens=[])
+    text = me("chicken biryani for two", [("search_restaurants", {"query": "chicken biryani"})],
+              "Chicken biryani is not available. Would you like chicken pizza or mutton pulao?")
+    assert "pizza" not in text and "pulao" not in text
+    assert me.events[-1]["usage"]["unverified"] == ["chicken pizza", "mutton pulao"]
+    offered = text.split("I did find ")[1].split(" (₹")[0]
+    assert db.execute("""SELECT 1 FROM dishes d JOIN restaurants r ON r.id = d.restaurant_id
+                         WHERE r.city = 'Delhi' AND r.is_open AND d.name = %s""", (offered,)).fetchone()
+    assert "alternatives" in me.llm.seen[1]
+
+
+def test_alternatives_keep_diet_allergens_and_price(person, db):
+    me = person(diet="nonveg", allergens=["dairy"])
+    me("jain sushi under 200", [("search_restaurants", {
+        "query": "jain sushi", "max_total": 200, "extra_allergens": ["gluten"]})], "No sushi here.")
+    _, messages = json.loads(me.llm.seen[1])
+    ids = [d["dish_id"] for d in messages[-1]["results"][0]["content"]["alternatives"]]
+    assert ids
+    for d in db.execute("SELECT * FROM dishes WHERE id = ANY(%s)", (ids,)):
+        assert d["jain_friendly"] and d["price"] <= 200 and not {"dairy", "gluten"} & set(d["allergens"])
+
+
+def test_dishes_named_earlier_in_the_chat_stay_known(person):
+    me = person()
+    me("dosa", [("search_restaurants", {"query": "masala dosa"})], "Found some.")
+    assert me("which one", "The Masala Dosa.") == "The Masala Dosa."
+    me.http.delete("/api/chat")
+    assert "Masala Dosa" not in me("hello", "The Masala Dosa.")
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("chicken biryani for two", "English"), ("make it two", "English"), ("do it", "English"),
+    ("bhai ek paneer biryani mangwa do", "Hinglish"), ("haan, kar do", "Hinglish"),
+    ("मुझे डोसा चाहिए", "Hindi"), ("எனக்கு தோசை வேண்டும்", "Tamil")])
+def test_language(text, expected):
+    assert speech.language(text) == expected
+    assert speech.language("👍", [text]) == expected
+
+
+def test_replies_follow_the_latest_message(person, dish):
+    me, ok = person(), dish(PLAIN)
+    assert "Say yes to order" in me("a dosa", [add(ok)], [PREVIEW])
+    assert "haan bolein" in me("bhai do kar do", [add(ok, 2)], [PREVIEW])
+    assert "in Latin letters" in me.llm.seen[0]
+    assert "हाँ कहें" in me("तीन कर दो", [add(ok, 3)], [PREVIEW])
+    assert "ऑर्डर हो गया" in me("हाँ")
+
+
+def test_translations_are_complete():
+    english = speech._TEXT["English"]
+    for texts in speech._TEXT.values():
+        assert texts.keys() == english.keys()
+        for key, text in texts.items():
+            assert set(re.findall(r"{(\w+)}", text)) == set(
+                re.findall(r"{(\w+)}", english[key])), key

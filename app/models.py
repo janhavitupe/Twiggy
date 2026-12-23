@@ -49,6 +49,7 @@ class SearchResult(BaseModel):
     restaurants: list[RestaurantMatch]
     total_restaurants: int
     matched_on: Literal["dish", "cuisine", "restaurant"] | None = None
+    applied_diet_words: list[str] = []
     ignored_words: list[str] = []
     no_match_reason: NoMatch | None = None
     applied_allergens: list[str]

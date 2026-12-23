@@ -169,17 +169,20 @@ class Service:
 
     def load_chat(self, user_id):
         with self._tx() as cur:
-            row = cur.execute("SELECT messages, pending, recent FROM chats WHERE user_id = %s",
+            row = cur.execute("SELECT messages, pending, recent, known FROM chats WHERE user_id = %s",
                               (user_id,)).fetchone()
-        return row or {"messages": [], "pending": None, "recent": []}
+        return row or {"messages": [], "pending": None, "recent": [], "known": []}
 
-    def save_chat(self, user_id, messages, pending, recent):
+    def save_chat(self, user_id, messages, pending, recent, known):
         with self._tx() as cur:
             cur.execute(
-                """INSERT INTO chats (user_id, messages, pending, recent) VALUES (%s, %s, %s, %s)
+                """INSERT INTO chats (user_id, messages, pending, recent, known)
+                   VALUES (%s, %s, %s, %s, %s)
                    ON CONFLICT (user_id) DO UPDATE SET messages = EXCLUDED.messages,
-                     pending = EXCLUDED.pending, recent = EXCLUDED.recent, updated_at = now()""",
-                (user_id, Jsonb(messages), Jsonb(pending) if pending else None, Jsonb(recent)))
+                     pending = EXCLUDED.pending, recent = EXCLUDED.recent,
+                     known = EXCLUDED.known, updated_at = now()""",
+                (user_id, Jsonb(messages), Jsonb(pending) if pending else None,
+                 Jsonb(recent), Jsonb(known)))
 
     def clear_chat(self, user_id):
         with self._tx() as cur:
@@ -201,8 +204,10 @@ class Service:
         for d in rows:
             self._add_eta(d, user)
 
-        words = [w[:-1] if len(w) > 3 and w.endswith("s") else w
-                 for w in (query or "").lower().split()]
+        words = rules.search_words(query)
+        wanted_diets = sorted({rules.DIET_WORDS[w] for w in words if w in rules.DIET_WORDS})
+        names = [w for w in words if w not in rules.DIET_WORDS and w not in rules.MEAL_WORDS]
+        ignored = []
 
         # The whole query must match one field. Mixing fields would answer "chicken biryani" with
         # a chicken roll from "Biryani Express". Dish names win, before any filter is applied.
@@ -215,10 +220,11 @@ class Service:
             return next((label for label, field in fields.items()
                          if words and any(field_matches(d, field) for d in rows)), None)
 
-        matched_on, ignored = best_field(), []
-        if words and not matched_on:  # "jain lunch" names no dish, but it is not an empty request
-            ignored = [w for w in words if rules.is_filler_word(w, user["diet"])]
-            words = [w for w in words if w not in ignored]
+        # "veg thali" and "street food" are names; "jain lunch" and "chinese food" are not.
+        matched_on = best_field() if names else None
+        if not matched_on:
+            ignored = [w for w in words if w in rules.MEAL_WORDS]
+            words = names
             matched_on = best_field()
 
         def matches(d):
@@ -229,6 +235,8 @@ class Service:
         steps = [
             ("NOTHING_MATCHES", f"No dish, cuisine or restaurant in {city} has that name.", matches),
             ("RESTAURANT_CLOSED", "Every matching restaurant is closed.", lambda d: d["is_open"]),
+            ("REQUESTED_DIET", f"No matching dish is {' and '.join(wanted_diets)}.",
+             lambda d: all(rules.is_diet_match(d, w) for w in wanted_diets)),
             ("DIET_CONFLICT", f"No matching dish fits a {diet} diet.",
              lambda d: rules.diet_allows(d, diet) and (not veg_only or d["veg_type"] == "veg")),
             ("ALLERGEN_CONFLICT",
@@ -262,7 +270,8 @@ class Service:
                                            dishes=[self._dish(d) for d in g[:5]],
                                            matching_dish_count=len(g))
                          for g in ordered[:max(1, min(limit, 20))]],
-            total_restaurants=len(ordered), matched_on=matched_on, ignored_words=ignored, no_match_reason=reason, applied_allergens=avoided,
+            total_restaurants=len(ordered), matched_on=matched_on,
+            applied_diet_words=wanted_diets, ignored_words=ignored, no_match_reason=reason, applied_allergens=avoided,
             applied_max_total=cap, unverified_allergens=rules.unverified(avoided),
             notice=_notice(avoided))
 
@@ -284,6 +293,10 @@ class Service:
                       hidden_for_diet=len(rows) - len(fits),
                       hidden_for_allergens=len(fits) - len(shown),
                       unverified_allergens=rules.unverified(avoided), notice=_notice(avoided))
+
+    def dish_names(self):
+        with self._tx() as cur:
+            return [r["name"] for r in cur.execute("SELECT DISTINCT name FROM dishes")]
 
     # ---------- cart ----------
 

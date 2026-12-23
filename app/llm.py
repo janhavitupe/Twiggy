@@ -41,6 +41,7 @@ class Reply:
     provider: str = ""
     model: str = ""
     raw: object = None  # sent back unchanged to the same provider (Gemini thought signatures)
+    thinking_tokens: int = 0  # the part of output_tokens spent thinking
     waited: float = 0.0  # seconds spent waiting for quota or a retry
 
 
@@ -91,6 +92,7 @@ class Gemini:
             if "candidatesTokenCount" in usage or "thoughtsTokenCount" in usage:
                 reply.output_tokens = (usage.get("candidatesTokenCount", 0)
                                        + usage.get("thoughtsTokenCount", 0))
+                reply.thinking_tokens = usage.get("thoughtsTokenCount", 0)
             for part in (event.get("candidates") or [{}])[0].get("content", {}).get("parts", []):
                 parts.append(part)
                 if "functionCall" in part:
