@@ -28,6 +28,15 @@ DIETS = {
 CITIES = ("Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune")
 CITY_ALIASES = {"bangalore": "Bengaluru", "bombay": "Mumbai", "new delhi": "Delhi"}
 
+# Words in a search that name no dish. Diet words are dropped only when the profile already enforces them.
+MEAL_WORDS = {"lunch", "dinner", "breakfast", "snack", "meal", "food", "dish", "order"}
+DIET_WORDS = {"jain": {"jain"}, "vegetarian": {"veg", "jain"}}
+
+
+def is_filler_word(word, diet):
+    return word in MEAL_WORDS or diet in DIET_WORDS.get(word, ())
+
+
 TRAVEL_KMPH = 20
 ACCEPTED_AFTER_S = 60
 PREPARING_AFTER_S = 120  # real seconds at every speed, so cancelling stays possible

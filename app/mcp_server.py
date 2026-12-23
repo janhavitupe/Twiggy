@@ -60,7 +60,9 @@ def build_mcp(service: Service, public_url: str) -> MCPServer:
     @tool(READ)
     def search_restaurants(
         query: Annotated[str | None, Field(description=(
-            "A dish, cuisine or restaurant name, e.g. 'paneer biryani'. Every word must match."))] = None,
+            "Only the name of a dish, cuisine or restaurant, e.g. 'paneer biryani'. Every word must "
+            "match a name, so leave out words like light, dinner, cheap or gluten-free. Leave it empty to "
+            "see everything that fits the user."))] = None,
         cuisine: Annotated[str | None, Field(description=(
             "One of: South Indian, North Indian, Chinese, Street Food, Healthy, Seafood, "
             "Biryani, Desserts."))] = None,

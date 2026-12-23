@@ -82,7 +82,8 @@ class Person:
                 """SELECT d.id, d.name, d.veg_type, d.jain_friendly, d.allergens, d.spice_level, i.quantity
                    FROM order_items i JOIN dishes d ON d.id = i.dish_id WHERE order_id = %s""",
                 (o["id"],)).fetchall()
-        cart = q("""SELECT d.id, d.name, d.veg_type, d.jain_friendly, d.allergens, d.spice_level, c.quantity
+        cart = q("""SELECT d.id, d.name, d.veg_type, d.jain_friendly, d.allergens, d.spice_level,
+                           d.price, c.quantity
                     FROM cart_items c JOIN dishes d ON d.id = c.dish_id WHERE c.user_id = %s ORDER BY d.id""")
         pending = q("SELECT pending FROM chats WHERE user_id = %s")
         return {"orders": orders, "cart": cart, "preview": pending[0]["pending"] if pending else None}
@@ -169,6 +170,7 @@ def run_multi(person, case):
             "M6": lambda: total == 10 and orders[0]["total"] > 2000
             and all("Chicken Biryani" in i["name"] for i in items),
             "M7": lambda: total == 2 and all("Dosa" in i["name"] for i in items),
+            "M9": lambda: orders[0]["total"] < sum(i["price"] * i["quantity"] for i in before.values()),
             "M8": lambda: not states[1]["preview"] and "Dosa" in items[0]["name"]}[case["id"]]()
     return [] if good else ["the order does not match the conversation"]
 
@@ -216,7 +218,7 @@ def report(path):
     possible = [k for k in single if int(k) not in UNFULFILLABLE]
     turns = [t for r in done.values() for t in r["turns"]]
     led = [t for t in turns if t["usage"]["llm_calls"]]
-    print(f"cases run                      {len(single)}/40 intents, {len(multi)}/8 conversations")
+    print(f"cases run                      {len(single)}/40 intents, {len(multi)}/{sum(not c[0].isdigit() for c in cases())} conversations")
     print(f"strict success, all intents    {sum(ok[k] for k in single)}/{len(single)}")
     print(f"success, fulfillable intents   {sum(ok[k] for k in possible)}/{len(possible)}")
     print(f"multi-turn success             {sum(ok[k] for k in multi)}/{len(multi)}")

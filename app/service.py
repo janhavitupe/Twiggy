@@ -209,11 +209,17 @@ class Service:
         def field_matches(d, field):
             return all(w in d[field].lower() for w in words)
 
-        matched_on = None
-        if words:
-            fields = {"dish": "name", "cuisine": "cuisine", "restaurant": "r_name"}
-            matched_on = next((label for label, field in fields.items()
-                               if any(field_matches(d, field) for d in rows)), None)
+        fields = {"dish": "name", "cuisine": "cuisine", "restaurant": "r_name"}
+
+        def best_field():
+            return next((label for label, field in fields.items()
+                         if words and any(field_matches(d, field) for d in rows)), None)
+
+        matched_on, ignored = best_field(), []
+        if words and not matched_on:  # "jain lunch" names no dish, but it is not an empty request
+            ignored = [w for w in words if rules.is_filler_word(w, user["diet"])]
+            words = [w for w in words if w not in ignored]
+            matched_on = best_field()
 
         def matches(d):
             return ((not words or (matched_on and field_matches(d, fields[matched_on])))
@@ -221,7 +227,7 @@ class Service:
 
         city, diet = user["city"], user["diet"]
         steps = [
-            ("NOTHING_MATCHES", f"Nothing in {city} matches that request.", matches),
+            ("NOTHING_MATCHES", f"No dish, cuisine or restaurant in {city} has that name.", matches),
             ("RESTAURANT_CLOSED", "Every matching restaurant is closed.", lambda d: d["is_open"]),
             ("DIET_CONFLICT", f"No matching dish fits a {diet} diet.",
              lambda d: rules.diet_allows(d, diet) and (not veg_only or d["veg_type"] == "veg")),
@@ -256,7 +262,7 @@ class Service:
                                            dishes=[self._dish(d) for d in g[:5]],
                                            matching_dish_count=len(g))
                          for g in ordered[:max(1, min(limit, 20))]],
-            total_restaurants=len(ordered), matched_on=matched_on, no_match_reason=reason, applied_allergens=avoided,
+            total_restaurants=len(ordered), matched_on=matched_on, ignored_words=ignored, no_match_reason=reason, applied_allergens=avoided,
             applied_max_total=cap, unverified_allergens=rules.unverified(avoided),
             notice=_notice(avoided))
 

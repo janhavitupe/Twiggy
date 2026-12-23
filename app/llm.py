@@ -38,10 +38,10 @@ class Reply:
     calls: list = field(default_factory=list)
     input_tokens: int = 0
     output_tokens: int = 0  # includes thinking tokens, which are billed as output
-    waited: float = 0.0  # seconds spent waiting for quota or a retry
     provider: str = ""
     model: str = ""
     raw: object = None  # sent back unchanged to the same provider (Gemini thought signatures)
+    waited: float = 0.0  # seconds spent waiting for quota or a retry
 
 
 async def _events(url, headers, payload):

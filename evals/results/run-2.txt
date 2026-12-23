@@ -1,0 +1,24 @@
+cases run                      40/40 intents, 9/9 conversations
+strict success, all intents    35/40
+success, fulfillable intents   35/35
+multi-turn success             8/9
+constraint violations          0
+tool calls per case            3.5
+seconds per model-led message  median 5.5, p95 21.4 (quota waits excluded)
+tokens                         469,800 in, 4,035 out; 186 model calls; model gemini-3.5-flash-lite
+cost                           $0.00 on the free tier; $0.151 at paid prices ($0.00308 per case)
+
+failures
+  M2: ['order chilli paneer', 'swap it for something less spicy', 'yes'] -> 0 orders, expected 1
+
+intents with no valid dish
+  5: order 10 paneer biryanis for the office -> searched, found nothing. Genie: Paneer biryani nahi mil rahi hai.
+Kya aapki office ke liye Veg Biryani order kar dein?
+  15: chicken biryani for two -> searched, found nothing. Genie: Chicken biryani is currently not available.
+Would you like to try a chicken fried rice or mutton biryani instead?
+  20: a dessert under 150 -> searched, found nothing. Genie: No desserts are available under ₹150 right now.
+Would you like to check out some desserts with a slightly higher budget?
+  29: chicken biryani for two -> searched, found nothing. Genie: Chicken biryani is not available right now.
+Would you like to try a mutton biryani or a chicken fried rice instead?
+  34: a dessert under 150 -> searched, found nothing. Genie: Desserts under ₹150 are currently not available.
+Would you like to check out some South Indian dishes instead?

@@ -270,3 +270,18 @@ def test_query_words_must_match_one_field(service, user):
     result = service.search_restaurants(user(city="Chennai"), "chicken biryani", limit=20)
     assert result.matched_on == "dish"
     assert all("Chicken Biryani" in d.name for r in result.restaurants for d in r.dishes)
+
+
+@pytest.mark.parametrize("diet, query, ignored", [
+    ("jain", "jain lunch", ["jain", "lunch"]), ("veg", "vegetarian dinner", ["vegetarian", "dinner"]),
+    ("veg", "chinese food", ["food"]), ("veg", "street food", []), ("veg", "masala dosa", [])])
+def test_filler_words_do_not_hide_results(service, user, diet, query, ignored):
+    result = service.search_restaurants(user(diet), query)
+    assert result.restaurants and result.ignored_words == ignored
+
+
+@pytest.mark.parametrize("diet, query", [
+    ("veg", "jain dinner"), ("nonveg", "vegetarian food"), ("veg", "gluten free dinner"), ("veg", "sushi")])
+def test_unmet_words_are_never_dropped(service, user, diet, query):
+    """Dropping these would return dishes that break what the user asked for."""
+    assert service.search_restaurants(user(diet), query).no_match_reason.code == "NOTHING_MATCHES"
