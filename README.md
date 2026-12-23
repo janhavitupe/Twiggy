@@ -75,6 +75,11 @@ curl -X POST localhost:8000/api/eval/token -H 'Content-Type: application/json' \
 Only `diet` is required. Each call creates a new user, and the token lasts 90 days. Connect an MCP client
 to `http://localhost:8000/mcp` (Streamable HTTP; for the live server, use its address in both places) with the header `Authorization: Bearer <token>`.
 
+The live server in [MCP Inspector](https://github.com/modelcontextprotocol/inspector), signed in with a test
+token (veg, peanut allergy, Bengaluru), after a search for "masala dosa":
+
+![MCP Inspector connected to Twiggy, listing 8 tools and showing search results](docs/mcp-inspector.png)
+
 ## Test
 
 ```bash
