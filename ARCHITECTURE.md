@@ -78,6 +78,8 @@ needs no background job.
   the user is told and asked twice. Fish is recognised by dish name only.
 - **The dish-name check is a word list.** It knows the menu's words plus common dishes Twiggy does not sell. An
   unusual invented dish could get past it into a reply, but not into the cart.
+- **Search needs the menu's spelling.** "Bhelpuri" does not find "Bhel Puri". A missed dish is reported as not
+  available, never replaced silently. Found after the final eval run, so it was left alone.
 - **Hindi and Hinglish texts are written in code;** other Indian languages get those texts in English.
 - **One server process.** Rate limits and the "still working on your last message" check are in memory.
 - **The web session is in `localStorage`,** because Safari blocks cookies between the two domains. A

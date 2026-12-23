@@ -116,6 +116,9 @@ def compact(name, result):
             {**{k: r[k] for k in ("restaurant_id", "name", "cuisine", "rating")},
              "dishes": [dish(d) for d in r["dishes"]]} for r in result["restaurants"][:6]]
         return out
+    if result.get("items"):  # spice in a cart is for the bill; the model sees what it saw in the evals
+        result = {**result, "items": [{k: v for k, v in i.items() if k != "spice_level"}
+                                      for i in result["items"]]}
     hidden = ("delivery_address", "confirmation_id", "expires_at")
     return {k: v for k, v in result.items() if k not in hidden and v not in (None, [])}
 

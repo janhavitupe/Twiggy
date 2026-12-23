@@ -10,7 +10,7 @@ export function Bill({ cart }: { cart: Pick<Cart, "restaurant_name" | "items" | 
   return (
     <div className="bill">
       <h3>{cart.restaurant_name}</h3>
-      <ul>{cart.items.map((i) => <li key={i.dish_id}><span>{i.quantity} × {i.name}</span><b>{rupees(i.line_total)}</b></li>)}</ul>
+      <ul>{cart.items.map((i) => <li key={i.dish_id}><span>{i.quantity} × {i.name}{i.spice_level != null && <small>Spice {i.spice_level} of 5</small>}</span><b>{rupees(i.line_total)}</b></li>)}</ul>
       <p className="total"><span>Total</span><b>{rupees(cart.total)}</b></p>
       {cart.eta_minutes ? <p className="quiet">Arrives in about {cart.eta_minutes} minutes</p> : null}
     </div>

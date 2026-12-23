@@ -612,7 +612,8 @@ class Service:
             restaurant_id=items[0]["restaurant_id"] if items else None,
             restaurant_name=items[0]["r_name"] if items else None,
             items=[m.CartItem(dish_id=i["id"], name=i["name"], unit_price=i["price"],
-                              quantity=i["quantity"], line_total=i["price"] * i["quantity"])
+                              quantity=i["quantity"], line_total=i["price"] * i["quantity"],
+                              spice_level=i["spice_level"])
                    for i in items],
             total=self._total(items), eta_minutes=self._cart_eta(user, cart),
             allergens_avoided=avoided, max_total=cart["max_total"],
