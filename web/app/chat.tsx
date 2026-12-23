@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, chat } from "../lib/api.ts";
 import { type Turn, apply, describe, fromHistory, newTurn, outcome } from "../lib/turn.ts";
 import type { Cart, Order, Preview, Profile } from "../lib/types.ts";
+import { canListen, canSpeak, listen, quiet, speak, unlock } from "../lib/voice.ts";
 import { Bill, OrderStatus, isActive, rupees, stage } from "./panel.tsx";
 
 type History = { messages: { role: string; text: string }[]; preview: Preview | null; notice: string };
@@ -18,6 +19,11 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
   const [draft, setDraft] = useState("");
   const [panelOpen, setPanelOpen] = useState(false);
   const [problem, setProblem] = useState("");
+  const [voice, setVoice] = useState({ listen: false, speak: false });  // what this browser can do
+  const [aloud, setAloud] = useState(false);
+  const [lang, setLang] = useState("en-IN");
+  const [listening, setListening] = useState(false);
+  const stopListening = useRef<(() => void) | null>(null);
   const end = useRef<HTMLDivElement>(null);
 
   const failed = useCallback((error: unknown) => {
@@ -41,11 +47,14 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
   }, [failed]);
 
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { setVoice({ listen: canListen(), speak: canSpeak() }); return quiet; }, []);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [turns]);
 
-  const send = async (text: string) => {
+  const send = async (text: string, readOut = aloud) => {
     text = text.trim();
     if (!text || busy) return;
+    quiet();
+    const answer: string[] = [];
     setBusy(true);
     setDraft("");
     setProblem("");
@@ -58,14 +67,35 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
         if (event.type === "cart") setCart(event.cart?.items.length ? event.cart : null);
         if (event.type === "preview") setCart(event.preview.cart);
         if (event.type === "order") setOrder(event.order);
+        if (event.type === "text") answer.push(event.text);
+        if (event.type === "error") answer.push(event.message);
         finished = event.type === "done";
         change((turn) => apply(turn, event));
       }
+      if (readOut) speak(answer.join("\n"));
       if (!finished) throw new Error("The connection dropped, but Genie may have finished. Reload the page before you try again.");
     } catch (error) {
       if ((error as ApiError).status === 401) return onSignedOut();
       change((turn) => ({ ...turn, error: (error as Error).message, done: true }));
     } finally { setBusy(false); }
+  };
+
+  const talk = () => {
+    if (listening) return stopListening.current?.();
+    quiet();
+    unlock();
+    setAloud(voice.speak);
+    setProblem("");
+    setListening(true);
+    // A misheard "yes" would order food, so while a preview is open the words wait for a tap on Send.
+    const deciding = Boolean(turns.at(-1)?.preview);
+    try {
+      stopListening.current = listen(lang, {
+        heard: setDraft,
+        end: (text) => { setListening(false); if (text && !deciding) void send(text, voice.speak); },
+        problem: setProblem,
+      });
+    } catch { setListening(false); setProblem("Speech input failed. Please type instead."); }
   };
 
   const startOver = async () => {
@@ -91,11 +121,22 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
           <b>{count ? rupees(cart!.total) : ""} {panelOpen ? "Hide" : "Show"}</b>
         </button>
         <form className="composer" onSubmit={(e) => { e.preventDefault(); void send(draft); }}>
+          {voice.listen && <button type="button" className={listening ? "mic on" : "mic"} onClick={talk} disabled={busy}
+            aria-pressed={listening} aria-label={listening ? "Stop listening" : "Speak to Genie"}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+          </button>}
           <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} aria-label="Message to Genie"
-            placeholder="Two veg biryanis under ₹600" autoComplete="off" enterKeyHint="send" />
+            placeholder={listening ? "Listening…" : "What would you like?"} autoComplete="off" enterKeyHint="send" />
           <button className="main" disabled={busy || !draft.trim()}>Send</button>
         </form>
-        <p className="notice">{notice} {turns.length > 0 && <button className="link" onClick={startOver} disabled={busy}>Clear chat</button>}</p>
+        {(voice.listen || voice.speak) && <div className="voice">
+          {voice.speak && <label><input type="checkbox" checked={aloud}
+            onChange={(e) => { setAloud(e.target.checked); if (e.target.checked) unlock(); else quiet(); }} /> Read replies aloud</label>}
+          {voice.listen && <label>I speak <select value={lang} onChange={(e) => setLang(e.target.value)} disabled={listening}>
+            <option value="en-IN">English or Hinglish</option><option value="hi-IN">हिंदी</option></select></label>}
+        </div>}
+        <p className="notice">{notice} {voice.listen && "The microphone uses your browser's speech service. "}{turns.length > 0 && <button className="link" onClick={startOver} disabled={busy}>Clear chat</button>}</p>
       </section>
       <aside className={panelOpen ? "panel open" : "panel"} aria-label="Cart and order">
         {order && <OrderStatus order={order} onChange={setOrder} />}
