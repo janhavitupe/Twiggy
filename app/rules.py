@@ -28,6 +28,11 @@ DIETS = {
 CITIES = ("Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune")
 CITY_ALIASES = {"bangalore": "Bengaluru", "bombay": "Mumbai", "new delhi": "Delhi"}
 
+# Words in a search that are not part of any name. Meal words are skipped; diet words become filters,
+# so "jain lunch" finds Jain dishes for every user, whatever their profile says.
+MEAL_WORDS = {"lunch", "dinner", "breakfast", "snack", "meal", "food", "dish", "order"}
+DIET_WORDS = {"veg": "veg", "vegetarian": "veg", "jain": "jain", "nonveg": "nonveg"}
+
 TRAVEL_KMPH = 20
 ACCEPTED_AFTER_S = 60
 PREPARING_AFTER_S = 120  # real seconds at every speed, so cancelling stays possible
@@ -72,6 +77,19 @@ def allergen_conflicts(dish, allergens):
 
 def diet_allows(dish, diet):
     return dish["veg_type"] in DIETS[diet] and (diet != "jain" or dish["jain_friendly"])
+
+
+def search_words(query):
+    """Split a search into lower-case words, with simple plurals removed and "non veg" kept whole."""
+    text = re.sub(r"\bnon[\s-]*veg(?:etarian)?\b", "nonveg", (query or "").lower())
+    return [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in text.replace("-", " ").split()]
+
+
+def is_diet_match(dish, wanted):
+    """Whether a dish is what someone means by asking for veg, jain or nonveg food."""
+    if wanted == "nonveg":
+        return dish["veg_type"] == "nonveg"
+    return diet_allows(dish, wanted)
 
 
 def normalise_city(city):
