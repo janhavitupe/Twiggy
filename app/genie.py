@@ -91,6 +91,8 @@ _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 _PHONE = re.compile(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)")
 _CLAIM = re.compile(r"order\s+(?:has been|is|was)?\s*(?:now\s+)?(?:placed|confirmed)|placed\s+(?:your|the)\s+order"
                     r"|order\s+(?:place\s+)?(?:ho gaya|ho gya|kar diya|laga diya)", re.I)
+# Models sometimes copy the tags around our input into the reply.
+_TAG = re.compile(r"<(reply_in|state|message)>[^<]*(?:</\1>|$)|</?(?:reply_in|state|message)>")
 _NOT_A_CLAIM = re.compile(r"\b(?:not|no|once|after|before|until|when|if|nahi)\b|n't", re.I)
 
 
@@ -127,6 +129,10 @@ def _sentences(buffer):
     """Split finished sentences off the front of `buffer`; returns (sentences, rest)."""
     parts = re.split(r"(?<=[.!?।\n])(?=\s)", buffer)
     return parts[:-1], parts[-1]
+
+
+def _untag(text):
+    return _TAG.sub("", text)
 
 
 def _lines(items):
@@ -358,13 +364,15 @@ class _Turn:
                     reply = item
                     break
                 ready, buffer = _sentences(buffer + item)
-                for sentence in ready:
+                for sentence in map(_untag, ready):
+                    if not sentence.strip():
+                        continue
                     # Questions and numbers wait: they are dropped if a preview follows.
                     if held or re.search(r"[?\d₹]", sentence):
                         held.append(sentence)
                     elif self._allowed(sentence):
                         yield self.say(sentence.strip())
-            held.append(buffer)
+            held.append(_untag(buffer))
             self.usage["llm_calls"] += 1
             self.usage["input_tokens"] += reply.input_tokens
             self.usage["output_tokens"] += reply.output_tokens

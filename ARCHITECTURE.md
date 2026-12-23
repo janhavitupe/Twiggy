@@ -81,6 +81,8 @@ needs no background job.
 - **Search needs the menu's spelling.** "Bhelpuri" does not find "Bhel Puri". A missed dish is reported as not
   available, never replaced silently. Found after the final eval run, so it was left alone.
 - **Hindi and Hinglish texts are written in code;** other Indian languages get those texts in English.
+- **The backup model has not been through the evals.** When the main Gemini model runs out of its free daily
+  quota, a second one answers. It can word things worse, but the rules above bind it equally.
 - **One server process.** Rate limits and the "still working on your last message" check are in memory.
 - **The web session is in `localStorage`,** because Safari blocks cookies between the two domains. A
   Content-Security-Policy limits what an injected script could do with it.

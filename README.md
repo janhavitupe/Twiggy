@@ -44,6 +44,7 @@ NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev   # http://localhost:3000
 | `EVAL_TOKENS_PER_MINUTE` | `60` | Limit on `/api/eval/token` per client IP |
 | `GEMINI_API_KEY` | none | Genie's model. Without it the chat says its AI service is unavailable |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | |
+| `GEMINI_BACKUP_MODEL` | `gemini-3.1-flash-lite` | Takes over when the main model fails or its daily free quota is used up. Empty turns it off |
 | `FALLBACK_LLM_API_KEY`, `_BASE_URL`, `_MODEL`, `_NAME` | none | Optional second provider with an OpenAI-compatible API, used when Gemini fails |
 | `LLM_MAX_WAIT` | `8` | Seconds to wait out a rate limit before trying the fallback or giving up |
 | `CHAT_PER_MINUTE` | `20` | Chat messages per user per minute |
@@ -214,5 +215,8 @@ Notes on the numbers:
 - Paid price: $0.30 per million input tokens and $2.50 per million output tokens for `gemini-3.5-flash-lite`,
   from [Google's price list](https://aistudio.google.com/docs/pricing), read on 2026-12-22.
 - Seconds leave out waits for the free tier's rate limit. Runs 2 and 4 were interrupted and continued.
+- The live app has a backup model, added after run 4, which the evals do not cover. The app's own rules (diet,
+  allergens, limits, confirmation) are in code and apply to it too. One reply in run 4 ended with a stray
+  `<reply_in>` tag; code now removes these.
 - Case-by-case reports and full transcripts are in `evals/results/`.
 
