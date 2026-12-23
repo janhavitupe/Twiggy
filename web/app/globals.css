@@ -71,6 +71,7 @@ legend { font-weight: 500; margin-bottom: .4rem; }
 .bill ul { list-style: none; padding: .5rem 0; border-block: 1px dashed #8ba392; display: grid; gap: .3rem; }
 .bill li, .total { display: flex; justify-content: space-between; gap: 1rem; }
 .bill b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bill small { display: block; }
 .total { font-weight: 600; font-size: 1.1rem; }
 
 .composer { display: flex; gap: .5rem; padding-top: .5rem; }

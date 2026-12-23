@@ -500,3 +500,12 @@ def test_nonveg_user_asking_genie_for_veg_or_jain_sees_only_that(person, db, wor
     shown = [d["dish_id"] for r in messages[-1]["results"][0]["content"]["restaurants"] for d in r["dishes"]]
     wrong = db.execute(f"SELECT name FROM dishes WHERE id = ANY(%s) AND NOT ({column})", (shown,)).fetchall()
     assert shown and not wrong
+
+
+def test_bill_shows_spice_but_the_model_input_is_unchanged(person, dish):
+    me, ok = person(), dish(PLAIN)
+    me("a dosa", [add(ok)], "Done.")
+    shown = next(e for e in me.events if e["type"] == "preview")["preview"]
+    assert shown["cart"]["items"][0]["spice_level"] == ok["spice_level"]
+    result = json.loads(me.llm.seen[1])[1][-1]["results"][0]["content"]
+    assert result["items"] and "spice_level" not in result["items"][0]

@@ -1,5 +1,5 @@
 // The parts of the API's responses that the web app uses. See app/models.py.
-export type Item = { dish_id: string; name: string; quantity: number; line_total: number };
+export type Item = { dish_id: string; name: string; quantity: number; line_total: number; spice_level?: number | null };
 export type Cart = {
   restaurant_name: string | null; items: Item[]; total: number; eta_minutes: number | null;
   max_total: number | null; problems: { code: string; message: string }[];

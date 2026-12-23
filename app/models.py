@@ -73,6 +73,7 @@ class CartItem(BaseModel):
     unit_price: int
     quantity: int
     line_total: int
+    spice_level: int | None = None  # 0 to 5; only in carts, not in placed orders
 
 
 class Problem(BaseModel):
