@@ -1,0 +1,43 @@
+52 of 52 cases run; model gemini-3.5-flash-lite
+Strict success, all 40 intents       35/40
+Success, 35 fulfillable intents      35/35
+Multi-turn, the original 8           8/8
+Multi-turn, all cases in the run     11/12
+Constraint violations                0
+Replies naming an unverified dish    0 of 107
+Unverified names blocked by code     0
+Replies in the wrong language        0 of 107
+Tool calls per case                  4.0
+Seconds per message, median / p95    4.8 / 11.0
+Model calls                          190
+Input tokens                         514,208
+Output tokens, thinking included     4,201
+Thinking tokens                      0
+Actual cost (free tier)              $0.00
+Cost at paid prices                  $0.165 ($0.00317 per case)
+
+failures
+  5: order 10 paneer biryanis for the office -> no preview was shown
+  15: chicken biryani for two -> no preview was shown
+  20: a dessert under 150 -> no preview was shown
+  29: chicken biryani for two -> no preview was shown
+  34: a dessert under 150 -> no preview was shown
+  M9: ['order kadai paneer', 'yes but make it cheaper', 'yes'] -> 0 orders, expected 1
+
+unverified dishes that reached the user
+
+blocked by code
+
+wrong language
+
+intents with no valid dish
+  5: order 10 paneer biryanis for the office -> searched, found nothing. Genie: Paneer biryani is not available.
+Would you like to try Kadai Paneer (Special) or Chole Bhature (Special) from Masala Kitchen 17 instead?
+  15: chicken biryani for two -> searched, found nothing. Genie: Chicken biryani is currently not available, but Biryani Express 93 has Chicken Kathi Roll (Combo).
+Would you like to try that instead?
+  20: a dessert under 150 -> searched, found nothing. Genie: No vegetarian desserts under 150 are available.
+Would you like to try street food like Pani Puri instead?
+  29: chicken biryani for two -> searched, found nothing. Genie: Chicken biryani is not available right now.
+Would you like to try Butter Chicken (Special) or Chole Bhature (Special) instead?
+  34: a dessert under 150 -> searched, found nothing. Genie: No dessert is available under 150 rupees right now.
+Would you like to increase your budget a bit?

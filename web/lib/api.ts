@@ -1,7 +1,7 @@
 import { readEvents } from "./turn.ts";
 import type { ChatEvent } from "./types.ts";
 
-export const API = process.env.NEXT_PUBLIC_API_URL!.replace(/\/$/, "");
+export const API = process.env.NEXT_PUBLIC_API_URL!.trim().replace(/\/$/, "");
 const KEY = "twiggy-session";
 const SLOW = 2500; // after this long, say that the server is waking up
 const GIVE_UP = 90_000;

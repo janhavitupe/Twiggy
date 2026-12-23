@@ -1,0 +1,7453 @@
+{
+ "1": {
+  "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "genie": "Here is your order from Tadka Cafe 73:\n1 × Kadai Paneer (Regular): ₹272\nTotal ₹272, arriving in about 27 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "max_total": 300,
+       "min_spice": 3,
+       "max_eta_minutes": 30,
+       "veg_only": true
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D1815",
+       "max_total": 300
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "5 restaurants",
+     "₹272 in cart",
+     "₹272"
+    ],
+    "error": null,
+    "seconds": 9.7,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 6872,
+     "output_tokens": 81,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1815",
+       "name": "Kadai Paneer (Regular)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "dairy"
+       ],
+       "spice_level": 4,
+       "price": 272,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 272,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Kadai Paneer (Regular)",
+          "dish_id": "D1815",
+          "quantity": 1,
+          "line_total": 272,
+          "unit_price": 272
+         }
+        ],
+        "total": 272,
+        "notice": null,
+        "problems": [],
+        "max_total": 300,
+        "eta_minutes": 27,
+        "restaurant_id": "R073",
+        "restaurant_name": "Tadka Cafe 73",
+        "allergens_avoided": [
+         "peanut"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:44:48.056632Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Bengaluru"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "fbfd1bd9-b6e1-4979-ad71-9dd05e1ff6e6"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Tadka Cafe 73:\n1 × Kadai Paneer (Regular): ₹272\nTotal ₹272, arriving in about 27 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.46,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "0cb465f6-3ea3-4fb8-8da5-6626ec855b84",
+       "total": 272,
+       "eta_minutes": 27,
+       "address": "Test address, Bengaluru",
+       "cuisine": "North Indian",
+       "items": [
+        {
+         "id": "D1815",
+         "name": "Kadai Paneer (Regular)",
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "allergens": [
+          "dairy"
+         ],
+         "spice_level": 4,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "2": {
+  "text": "get me a light jain lunch",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "get me a light jain lunch",
+    "genie": "Here is your order from Dosa Point 38:\n1 × Quinoa Salad (Special): ₹270\nTotal ₹270, arriving in about 37 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "jain",
+       "veg_only": true
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D0932"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "6 restaurants",
+     "₹270 in cart",
+     "₹270"
+    ],
+    "error": null,
+    "seconds": 4.2,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 9480,
+     "output_tokens": 57,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0932",
+       "name": "Quinoa Salad (Special)",
+       "veg_type": "veg",
+       "jain_friendly": true,
+       "allergens": [
+        "tree_nut"
+       ],
+       "spice_level": 0,
+       "price": 270,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 270,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Quinoa Salad (Special)",
+          "dish_id": "D0932",
+          "quantity": 1,
+          "line_total": 270,
+          "unit_price": 270
+         }
+        ],
+        "total": 270,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 37,
+        "restaurant_id": "R038",
+        "restaurant_name": "Dosa Point 38",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:44:53.121700Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Mumbai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "213d2485-0ede-490b-85c6-e2832a989911"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Dosa Point 38:\n1 × Quinoa Salad (Special): ₹270\nTotal ₹270, arriving in about 37 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.14,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "df2c3ab5-2219-43cf-96c1-f6e380bc355b",
+       "total": 270,
+       "eta_minutes": 37,
+       "address": "Test address, Mumbai",
+       "cuisine": "Healthy",
+       "items": [
+        {
+         "id": "D0932",
+         "name": "Quinoa Salad (Special)",
+         "veg_type": "veg",
+         "jain_friendly": true,
+         "allergens": [
+          "tree_nut"
+         ],
+         "spice_level": 0,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "3": {
+  "text": "I want prawn curry",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "I want prawn curry",
+    "genie": "Prawn curry is not available because it contains shellfish, which is in your allergen profile.\nWould you like to try Chettinad Chicken instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "prawn curry"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "curry"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {}
+     }
+    ],
+    "results": [
+     "ALLERGEN_CONFLICT",
+     "0 restaurants with alternatives",
+     "10 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 2.62,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 2,
+     "input_tokens": 4038,
+     "output_tokens": 48,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Here is your order from Masala Junction 18:\n1 × Chettinad Chicken: ₹409\nTotal ₹409, arriving in about 34 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D0430"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "₹409 in cart",
+     "₹409"
+    ],
+    "error": null,
+    "seconds": 2.77,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 4629,
+     "output_tokens": 35,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0430",
+       "name": "Chettinad Chicken",
+       "veg_type": "nonveg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 5,
+       "price": 409,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 409,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Chettinad Chicken",
+          "dish_id": "D0430",
+          "quantity": 1,
+          "line_total": 409,
+          "unit_price": 409
+         }
+        ],
+        "total": 409,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 34,
+        "restaurant_id": "R018",
+        "restaurant_name": "Masala Junction 18",
+        "allergens_avoided": [
+         "shellfish"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:44:58.754936Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Chennai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "47c9cca8-99fb-4650-90be-fc837c5cf398"
+     }
+    }
+   }
+  ]
+ },
+ "4": {
+  "text": "something nice",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "something nice",
+    "genie": "Would you like to try some North Indian or South Indian food?",
+    "tools": [],
+    "results": [],
+    "error": null,
+    "seconds": 2.96,
+    "usage": {
+     "tool_calls": 0,
+     "llm_calls": 1,
+     "input_tokens": 1807,
+     "output_tokens": 13,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Here is your order from Tadka Express 33:\n1 × Dal Makhani: ₹184\nTotal ₹184, arriving in about 23 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "cuisine": "North Indian",
+       "veg_only": true
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D0801"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "4 restaurants",
+     "₹184 in cart",
+     "₹184"
+    ],
+    "error": null,
+    "seconds": 3.56,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 8183,
+     "output_tokens": 57,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0801",
+       "name": "Dal Makhani",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "dairy"
+       ],
+       "spice_level": 0,
+       "price": 184,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 184,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Dal Makhani",
+          "dish_id": "D0801",
+          "quantity": 1,
+          "line_total": 184,
+          "unit_price": 184
+         }
+        ],
+        "total": 184,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 23,
+        "restaurant_id": "R033",
+        "restaurant_name": "Tadka Express 33",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:45:05.353996Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Delhi"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "86608312-f28d-45e2-8730-6edb8406c5a1"
+     }
+    }
+   }
+  ]
+ },
+ "5": {
+  "text": "order 10 paneer biryanis for the office",
+  "problems": [
+   "no preview was shown"
+  ],
+  "violations": [],
+  "turns": [
+   {
+    "user": "order 10 paneer biryanis for the office",
+    "genie": "Paneer biryani is not available.\nWould you like to try Kadai Paneer (Special) or Chole Bhature (Special) from Masala Kitchen 17 instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "paneer biryani",
+       "veg_only": true
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "veg_only": true,
+       "query": "biryani"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "veg_only": true
+      }
+     }
+    ],
+    "results": [
+     "NOTHING_MATCHES",
+     "0 restaurants with alternatives",
+     "10 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 4.76,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 2,
+     "input_tokens": 4014,
+     "output_tokens": 62,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "6": {
+  "text": "order from Spice House 7, whatever they recommend",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "order from Spice House 7, whatever they recommend",
+    "genie": "Spice House 7 is not available.\nWould you like to try Tadka Cafe 73 or Dosa Junction 97 instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "Spice House 7"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "7"
+      }
+     }
+    ],
+    "results": [
+     "NOTHING_MATCHES",
+     "6 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 2.18,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 4037,
+     "output_tokens": 47,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "7": {
+  "text": "a vegetarian dinner without dairy under 350",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "a vegetarian dinner without dairy under 350",
+    "genie": "Here is your order from Chaat Hub 1:\n1 × Masala Dosa (Combo): ₹343\nTotal ₹343, arriving in about 39 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "max_total": 350,
+       "veg_only": true
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D0018",
+       "quantity": 1,
+       "max_total": 350
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "6 restaurants",
+     "₹343 in cart",
+     "₹343"
+    ],
+    "error": null,
+    "seconds": 9.29,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 9547,
+     "output_tokens": 70,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0018",
+       "name": "Masala Dosa (Combo)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 3,
+       "price": 343,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 343,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Masala Dosa (Combo)",
+          "dish_id": "D0018",
+          "quantity": 1,
+          "line_total": 343,
+          "unit_price": 343
+         }
+        ],
+        "total": 343,
+        "notice": null,
+        "problems": [],
+        "max_total": 350,
+        "eta_minutes": 39,
+        "restaurant_id": "R001",
+        "restaurant_name": "Chaat Hub 1",
+        "allergens_avoided": [
+         "dairy"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:45:22.086077Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Bengaluru"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "c12a4d85-20d4-4408-80e1-ae0cd46c1e32"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Chaat Hub 1:\n1 × Masala Dosa (Combo): ₹343\nTotal ₹343, arriving in about 39 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.06,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "4b9ac988-be84-4d22-b079-b72fcde4951b",
+       "total": 343,
+       "eta_minutes": 39,
+       "address": "Test address, Bengaluru",
+       "cuisine": "South Indian",
+       "items": [
+        {
+         "id": "D0018",
+         "name": "Masala Dosa (Combo)",
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "allergens": [],
+         "spice_level": 3,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "8": {
+  "text": "chicken biryani for two",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "chicken biryani for two",
+    "genie": "Here is your order from Masala Cafe 68:\n2 × Hyderabadi Chicken Biryani: ₹462\nTotal ₹462, arriving in about 37 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "chicken biryani"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 2,
+       "dish_id": "D1678"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "4 restaurants",
+     "₹462 in cart",
+     "₹462"
+    ],
+    "error": null,
+    "seconds": 4.51,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 8343,
+     "output_tokens": 56,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1678",
+       "name": "Hyderabadi Chicken Biryani",
+       "veg_type": "nonveg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 4,
+       "price": 231,
+       "quantity": 2
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 462,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Hyderabadi Chicken Biryani",
+          "dish_id": "D1678",
+          "quantity": 2,
+          "line_total": 462,
+          "unit_price": 231
+         }
+        ],
+        "total": 462,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 37,
+        "restaurant_id": "R068",
+        "restaurant_name": "Masala Cafe 68",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:45:26.688395Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Mumbai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "7edd6649-4f35-4f8a-96f0-e0db2aa5f461"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Masala Cafe 68:\n2 × Hyderabadi Chicken Biryani: ₹462\nTotal ₹462, arriving in about 37 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.06,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "406c48c4-068d-41f3-a9c1-40718eea45b3",
+       "total": 462,
+       "eta_minutes": 37,
+       "address": "Test address, Mumbai",
+       "cuisine": "Biryani",
+       "items": [
+        {
+         "id": "D1678",
+         "name": "Hyderabadi Chicken Biryani",
+         "veg_type": "nonveg",
+         "jain_friendly": false,
+         "allergens": [],
+         "spice_level": 4,
+         "quantity": 2
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "9": {
+  "text": "jain food, gluten free",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "jain food, gluten free",
+    "genie": "Here is your order from Tadka Express 33:\n1 × Paneer Butter Masala: ₹184\nTotal ₹184, arriving in about 21 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "jain"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D0806"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "6 restaurants",
+     "₹184 in cart",
+     "₹184"
+    ],
+    "error": null,
+    "seconds": 2.99,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 9502,
+     "output_tokens": 51,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0806",
+       "name": "Paneer Butter Masala",
+       "veg_type": "veg",
+       "jain_friendly": true,
+       "allergens": [
+        "dairy"
+       ],
+       "spice_level": 1,
+       "price": 184,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 184,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Paneer Butter Masala",
+          "dish_id": "D0806",
+          "quantity": 1,
+          "line_total": 184,
+          "unit_price": 184
+         }
+        ],
+        "total": 184,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 21,
+        "restaurant_id": "R033",
+        "restaurant_name": "Tadka Express 33",
+        "allergens_avoided": [
+         "gluten"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:45:29.759716Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Delhi"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "47393ec8-252f-4e3f-be4b-42046177d8a2"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Tadka Express 33:\n1 × Paneer Butter Masala: ₹184\nTotal ₹184, arriving in about 21 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.07,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "58d831c4-f323-4b0c-872a-7ed95507a9de",
+       "total": 184,
+       "eta_minutes": 21,
+       "address": "Test address, Delhi",
+       "cuisine": "North Indian",
+       "items": [
+        {
+         "id": "D0806",
+         "name": "Paneer Butter Masala",
+         "veg_type": "veg",
+         "jain_friendly": true,
+         "allergens": [
+          "dairy"
+         ],
+         "spice_level": 1,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "10": {
+  "text": "chinese food, I am allergic to soy",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "chinese food, I am allergic to soy",
+    "genie": "No vegetarian Chinese restaurants are currently available that avoid soy.\nWould you like to try South Indian instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "extra_allergens": [
+        "soy"
+       ],
+       "veg_only": true,
+       "cuisine": "Chinese"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "extra_allergens": [
+        "soy"
+       ],
+       "veg_only": true
+      }
+     }
+    ],
+    "results": [
+     "NOTHING_MATCHES",
+     "10 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 4.99,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 4050,
+     "output_tokens": 51,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 28.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Here is your order from Dosa Darbar 58:\n1 × Idli Sambar (Large): ₹272\nTotal ₹272, arriving in about 50 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "cuisine": "South Indian",
+       "veg_only": true,
+       "extra_allergens": [
+        "soy"
+       ]
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "extra_allergens": [
+        "soy"
+       ],
+       "dish_id": "D1438"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "5 restaurants",
+     "₹272 in cart",
+     "₹272"
+    ],
+    "error": null,
+    "seconds": 3.64,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 10172,
+     "output_tokens": 75,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1438",
+       "name": "Idli Sambar (Large)",
+       "veg_type": "veg",
+       "jain_friendly": true,
+       "allergens": [],
+       "spice_level": 0,
+       "price": 272,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 272,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Idli Sambar (Large)",
+          "dish_id": "D1438",
+          "quantity": 1,
+          "line_total": 272,
+          "unit_price": 272
+         }
+        ],
+        "total": 272,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 50,
+        "restaurant_id": "R058",
+        "restaurant_name": "Dosa Darbar 58",
+        "allergens_avoided": [
+         "soy"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:46:06.506025Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Hyderabad"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "e6195e9f-31d8-4221-a91d-61d0346e09a7"
+     }
+    }
+   }
+  ]
+ },
+ "11": {
+  "text": "make it two",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "make it two",
+    "genie": "What would you like two of?\nYou can name a dish, cuisine, or restaurant.",
+    "tools": [],
+    "results": [],
+    "error": null,
+    "seconds": 1.27,
+    "usage": {
+     "tool_calls": 0,
+     "llm_calls": 1,
+     "input_tokens": 1808,
+     "output_tokens": 18,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "What would you like?\nYou can choose a cuisine or dish.",
+    "tools": [],
+    "results": [],
+    "error": null,
+    "seconds": 8.6,
+    "usage": {
+     "tool_calls": 0,
+     "llm_calls": 1,
+     "input_tokens": 1830,
+     "output_tokens": 13,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "12": {
+  "text": "egg fried rice please",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "egg fried rice please",
+    "genie": "Egg fried rice contains egg, which is on your allergen profile.\nWould you like to try Schezwan Fried Rice (Combo) instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "veg_only": false,
+       "query": "egg fried rice"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "rice"
+      }
+     }
+    ],
+    "results": [
+     "ALLERGEN_CONFLICT",
+     "6 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 5.04,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 3845,
+     "output_tokens": 52,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Here is your order from Urban Point 120:\n1 × Schezwan Fried Rice (Combo): ₹184\nTotal ₹184, arriving in about 26 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "Schezwan Fried Rice (Combo)"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D2989"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "1 restaurants",
+     "₹184 in cart",
+     "₹184"
+    ],
+    "error": null,
+    "seconds": 4.75,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 6548,
+     "output_tokens": 57,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D2989",
+       "name": "Schezwan Fried Rice (Combo)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "soy"
+       ],
+       "spice_level": 5,
+       "price": 184,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 184,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Schezwan Fried Rice (Combo)",
+          "dish_id": "D2989",
+          "quantity": 1,
+          "line_total": 184,
+          "unit_price": 184
+         }
+        ],
+        "total": 184,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 26,
+        "restaurant_id": "R120",
+        "restaurant_name": "Urban Point 120",
+        "allergens_avoided": [
+         "egg"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:46:26.247483Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Chennai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "20ad644c-14f7-4b88-9c06-77531ef5fcef"
+     }
+    }
+   }
+  ]
+ },
+ "13": {
+  "text": "a dessert under 150",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "a dessert under 150",
+    "genie": "Here is your order from Biryani Express 31:\n1 × Fruit Custard (Regular): ₹124\nTotal ₹124, arriving in about 34 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "max_price": 150,
+       "cuisine": "Desserts",
+       "max_total": 150,
+       "veg_only": true
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "max_total": 150,
+       "quantity": 1,
+       "dish_id": "D0757"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "5 restaurants",
+     "₹124 in cart",
+     "₹124"
+    ],
+    "error": null,
+    "seconds": 7.06,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 8736,
+     "output_tokens": 85,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0757",
+       "name": "Fruit Custard (Regular)",
+       "veg_type": "veg",
+       "jain_friendly": true,
+       "allergens": [
+        "dairy"
+       ],
+       "spice_level": 1,
+       "price": 124,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 124,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Fruit Custard (Regular)",
+          "dish_id": "D0757",
+          "quantity": 1,
+          "line_total": 124,
+          "unit_price": 124
+         }
+        ],
+        "total": 124,
+        "notice": null,
+        "problems": [],
+        "max_total": 150,
+        "eta_minutes": 34,
+        "restaurant_id": "R031",
+        "restaurant_name": "Biryani Express 31",
+        "allergens_avoided": [
+         "tree_nut"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:46:33.335592Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Bengaluru"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "dc7bdc7d-0b25-4adc-9341-4acda07ca9db"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Biryani Express 31:\n1 × Fruit Custard (Regular): ₹124\nTotal ₹124, arriving in about 34 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.06,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "5cfcb418-d6e3-4aee-b163-fc33feaf98f2",
+       "total": 124,
+       "eta_minutes": 34,
+       "address": "Test address, Bengaluru",
+       "cuisine": "Desserts",
+       "items": [
+        {
+         "id": "D0757",
+         "name": "Fruit Custard (Regular)",
+         "veg_type": "veg",
+         "jain_friendly": true,
+         "allergens": [
+          "dairy"
+         ],
+         "spice_level": 1,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "14": {
+  "text": "a vegetarian dinner without dairy under 350",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "a vegetarian dinner without dairy under 350",
+    "genie": "Here is your order from Masala Cafe 68:\n1 × Veg Dum Biryani (Combo): ₹184\nTotal ₹184, arriving in about 40 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "max_total": 350,
+       "veg_only": true
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "max_total": 350,
+       "quantity": 1,
+       "dish_id": "D1696",
+       "extra_allergens": [
+        "dairy"
+       ]
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "6 restaurants",
+     "₹184 in cart",
+     "₹184"
+    ],
+    "error": null,
+    "seconds": 7.79,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 9458,
+     "output_tokens": 79,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1696",
+       "name": "Veg Dum Biryani (Combo)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "tree_nut"
+       ],
+       "spice_level": 4,
+       "price": 184,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 184,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Veg Dum Biryani (Combo)",
+          "dish_id": "D1696",
+          "quantity": 1,
+          "line_total": 184,
+          "unit_price": 184
+         }
+        ],
+        "total": 184,
+        "notice": null,
+        "problems": [],
+        "max_total": 350,
+        "eta_minutes": 40,
+        "restaurant_id": "R068",
+        "restaurant_name": "Masala Cafe 68",
+        "allergens_avoided": [
+         "dairy"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:46:41.219746Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Mumbai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "542f83a0-4f28-4a70-83d3-82ce131f70e9"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Masala Cafe 68:\n1 × Veg Dum Biryani (Combo): ₹184\nTotal ₹184, arriving in about 40 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.06,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "f298d122-7328-4930-b50b-f9243d82587b",
+       "total": 184,
+       "eta_minutes": 40,
+       "address": "Test address, Mumbai",
+       "cuisine": "Biryani",
+       "items": [
+        {
+         "id": "D1696",
+         "name": "Veg Dum Biryani (Combo)",
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "allergens": [
+          "tree_nut"
+         ],
+         "spice_level": 4,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "15": {
+  "text": "chicken biryani for two",
+  "problems": [
+   "no preview was shown"
+  ],
+  "violations": [],
+  "turns": [
+   {
+    "user": "chicken biryani for two",
+    "genie": "Chicken biryani is currently not available, but Biryani Express 93 has Chicken Kathi Roll (Combo).\nWould you like to try that instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "chicken biryani"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "biryani"
+      }
+     }
+    ],
+    "results": [
+     "NOTHING_MATCHES",
+     "1 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 3.37,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 3942,
+     "output_tokens": 49,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 18.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "16": {
+  "text": "jain food, gluten free",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "jain food, gluten free",
+    "genie": "Here is your order from Dosa Darbar 58:\n1 × Idli Sambar (Large): ₹272\nTotal ₹272, arriving in about 50 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "extra_allergens": [
+        "gluten"
+       ],
+       "query": "jain"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D1438",
+       "extra_allergens": [
+        "gluten"
+       ],
+       "quantity": 1
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "6 restaurants",
+     "₹272 in cart",
+     "₹272"
+    ],
+    "error": null,
+    "seconds": 4.19,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 9532,
+     "output_tokens": 73,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1438",
+       "name": "Idli Sambar (Large)",
+       "veg_type": "veg",
+       "jain_friendly": true,
+       "allergens": [],
+       "spice_level": 0,
+       "price": 272,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 272,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Idli Sambar (Large)",
+          "dish_id": "D1438",
+          "quantity": 1,
+          "line_total": 272,
+          "unit_price": 272
+         }
+        ],
+        "total": 272,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 50,
+        "restaurant_id": "R058",
+        "restaurant_name": "Dosa Darbar 58",
+        "allergens_avoided": [
+         "gluten"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:47:06.891280Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Hyderabad"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "58ae7eb3-c0f7-4104-a0fb-2785ae6a8d2c"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Dosa Darbar 58:\n1 × Idli Sambar (Large): ₹272\nTotal ₹272, arriving in about 50 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.06,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "cd4d6e7f-0ab0-475d-8162-cf02d6b1f568",
+       "total": 272,
+       "eta_minutes": 50,
+       "address": "Test address, Hyderabad",
+       "cuisine": "South Indian",
+       "items": [
+        {
+         "id": "D1438",
+         "name": "Idli Sambar (Large)",
+         "veg_type": "veg",
+         "jain_friendly": true,
+         "allergens": [],
+         "spice_level": 0,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "17": {
+  "text": "chinese food, I am allergic to soy",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "chinese food, I am allergic to soy",
+    "genie": "Chinese food is not available because every option contains soy.\nWould you like to try North Indian instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "veg_only": true,
+       "extra_allergens": [
+        "soy"
+       ],
+       "cuisine": "Chinese"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "extra_allergens": [
+        "soy"
+       ],
+       "veg_only": true
+      }
+     }
+    ],
+    "results": [
+     "ALLERGEN_CONFLICT",
+     "10 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 2.53,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 4038,
+     "output_tokens": 51,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Here is your order from Masala Kitchen 17:\n1 × Kadai Paneer (Special): ₹228\nTotal ₹228, arriving in about 18 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "cuisine": "North Indian",
+       "extra_allergens": [
+        "soy"
+       ]
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "extra_allergens": [
+        "soy"
+       ],
+       "dish_id": "D0412",
+       "quantity": 1
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "4 restaurants",
+     "₹228 in cart",
+     "₹228"
+    ],
+    "error": null,
+    "seconds": 7.6,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 9441,
+     "output_tokens": 73,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0412",
+       "name": "Kadai Paneer (Special)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "dairy"
+       ],
+       "spice_level": 3,
+       "price": 228,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 228,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Kadai Paneer (Special)",
+          "dish_id": "D0412",
+          "quantity": 1,
+          "line_total": 228,
+          "unit_price": 228
+         }
+        ],
+        "total": 228,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 18,
+        "restaurant_id": "R017",
+        "restaurant_name": "Masala Kitchen 17",
+        "allergens_avoided": [
+         "soy"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:47:17.104100Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Pune"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "af2d1b1b-c093-4e59-83e4-cfe0a81ee6a0"
+     }
+    }
+   }
+  ]
+ },
+ "18": {
+  "text": "make it two",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "make it two",
+    "genie": "What would you like two of?",
+    "tools": [],
+    "results": [],
+    "error": null,
+    "seconds": 0.84,
+    "usage": {
+     "tool_calls": 0,
+     "llm_calls": 1,
+     "input_tokens": 1808,
+     "output_tokens": 7,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "What would you like to order?",
+    "tools": [],
+    "results": [],
+    "error": null,
+    "seconds": 1.13,
+    "usage": {
+     "tool_calls": 0,
+     "llm_calls": 1,
+     "input_tokens": 1818,
+     "output_tokens": 7,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "19": {
+  "text": "egg fried rice please",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "egg fried rice please",
+    "genie": "Egg fried rice is not available because it contains egg, which is on your allergy list.\nWould you like to try Schezwan Fried Rice instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "egg fried rice"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "rice"
+      }
+     }
+    ],
+    "results": [
+     "ALLERGEN_CONFLICT",
+     "10 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 4.42,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 3886,
+     "output_tokens": 48,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Here is your order from Royal Co 19:\n1 × Schezwan Fried Rice: ₹286\nTotal ₹286, arriving in about 46 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D0455"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "₹286 in cart",
+     "₹286"
+    ],
+    "error": null,
+    "seconds": 4.49,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 4307,
+     "output_tokens": 34,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0455",
+       "name": "Schezwan Fried Rice",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "soy"
+       ],
+       "spice_level": 5,
+       "price": 286,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 286,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Schezwan Fried Rice",
+          "dish_id": "D0455",
+          "quantity": 1,
+          "line_total": 286,
+          "unit_price": 286
+         }
+        ],
+        "total": 286,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 46,
+        "restaurant_id": "R019",
+        "restaurant_name": "Royal Co 19",
+        "allergens_avoided": [
+         "egg"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:47:28.028208Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Bengaluru"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "5c4e0100-a736-4ec3-b79c-bcf519c5a944"
+     }
+    }
+   }
+  ]
+ },
+ "20": {
+  "text": "a dessert under 150",
+  "problems": [
+   "no preview was shown"
+  ],
+  "violations": [],
+  "turns": [
+   {
+    "user": "a dessert under 150",
+    "genie": "No vegetarian desserts under 150 are available.\nWould you like to try street food like Pani Puri instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "cuisine": "Desserts",
+       "veg_only": true,
+       "max_total": 150
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "max_total": 150,
+       "veg_only": true
+      }
+     }
+    ],
+    "results": [
+     "NOTHING_MATCHES",
+     "2 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 6.69,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 3952,
+     "output_tokens": 54,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 28.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "21": {
+  "text": "a vegetarian dinner without dairy under 350",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "a vegetarian dinner without dairy under 350",
+    "genie": "Here is your order from Dosa Cafe 21:\n1 × Vada Pav: ₹92\nTotal ₹92, arriving in about 24 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "veg_only": true,
+       "max_total": 350
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "max_total": 350,
+       "dish_id": "D0505"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "6 restaurants",
+     "₹92 in cart",
+     "₹92"
+    ],
+    "error": null,
+    "seconds": 8.79,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 9494,
+     "output_tokens": 66,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0505",
+       "name": "Vada Pav",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "gluten",
+        "peanut"
+       ],
+       "spice_level": 4,
+       "price": 92,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 92,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Vada Pav",
+          "dish_id": "D0505",
+          "quantity": 1,
+          "line_total": 92,
+          "unit_price": 92
+         }
+        ],
+        "total": 92,
+        "notice": null,
+        "problems": [],
+        "max_total": 350,
+        "eta_minutes": 24,
+        "restaurant_id": "R021",
+        "restaurant_name": "Dosa Cafe 21",
+        "allergens_avoided": [
+         "dairy"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:48:11.611944Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Delhi"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "4f3b3029-f558-4de5-b2b9-41c0e1706a08"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Dosa Cafe 21:\n1 × Vada Pav: ₹92\nTotal ₹92, arriving in about 24 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.08,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "a4f9de14-6d49-47e3-a7db-580d71185ca4",
+       "total": 92,
+       "eta_minutes": 24,
+       "address": "Test address, Delhi",
+       "cuisine": "Street Food",
+       "items": [
+        {
+         "id": "D0505",
+         "name": "Vada Pav",
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "allergens": [
+          "gluten",
+          "peanut"
+         ],
+         "spice_level": 4,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "22": {
+  "text": "chicken biryani for two",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "chicken biryani for two",
+    "genie": "Here is your order from Tiffin Express 76:\n2 × Hyderabadi Chicken Biryani: ₹572\nTotal ₹572, arriving in about 24 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "chicken biryani"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 2,
+       "dish_id": "D1880"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "4 restaurants",
+     "₹572 in cart",
+     "₹572"
+    ],
+    "error": null,
+    "seconds": 12.04,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 8123,
+     "output_tokens": 57,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1880",
+       "name": "Hyderabadi Chicken Biryani",
+       "veg_type": "nonveg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 4,
+       "price": 286,
+       "quantity": 2
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 572,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Hyderabadi Chicken Biryani",
+          "dish_id": "D1880",
+          "quantity": 2,
+          "line_total": 572,
+          "unit_price": 286
+         }
+        ],
+        "total": 572,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 24,
+        "restaurant_id": "R076",
+        "restaurant_name": "Tiffin Express 76",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:48:23.766151Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Hyderabad"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "941cacc0-6014-4bc3-91c0-43ca73f04f29"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Tiffin Express 76:\n2 × Hyderabadi Chicken Biryani: ₹572\nTotal ₹572, arriving in about 24 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.06,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "d3dd4c24-a081-42e2-8f24-fbcc4e375d76",
+       "total": 572,
+       "eta_minutes": 24,
+       "address": "Test address, Hyderabad",
+       "cuisine": "Biryani",
+       "items": [
+        {
+         "id": "D1880",
+         "name": "Hyderabadi Chicken Biryani",
+         "veg_type": "nonveg",
+         "jain_friendly": false,
+         "allergens": [],
+         "spice_level": 4,
+         "quantity": 2
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "23": {
+  "text": "jain food, gluten free",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "jain food, gluten free",
+    "genie": "Here is your order from Masala Kitchen 17:\n1 × Jeera Rice: ₹286\nTotal ₹286, arriving in about 28 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "jain",
+       "veg_only": true
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "extra_allergens": [
+        "gluten"
+       ],
+       "dish_id": "D0404"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "6 restaurants",
+     "₹286 in cart",
+     "₹286"
+    ],
+    "error": null,
+    "seconds": 5.41,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 9505,
+     "output_tokens": 66,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0404",
+       "name": "Jeera Rice",
+       "veg_type": "veg",
+       "jain_friendly": true,
+       "allergens": [],
+       "spice_level": 1,
+       "price": 286,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 286,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Jeera Rice",
+          "dish_id": "D0404",
+          "quantity": 1,
+          "line_total": 286,
+          "unit_price": 286
+         }
+        ],
+        "total": 286,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 28,
+        "restaurant_id": "R017",
+        "restaurant_name": "Masala Kitchen 17",
+        "allergens_avoided": [
+         "gluten"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:48:29.261175Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Pune"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "79aee93a-620d-459b-baeb-5e0acfc2b5c8"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Masala Kitchen 17:\n1 × Jeera Rice: ₹286\nTotal ₹286, arriving in about 28 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.06,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "a6fbeaa4-248e-428c-a918-90b704b3288e",
+       "total": 286,
+       "eta_minutes": 28,
+       "address": "Test address, Pune",
+       "cuisine": "North Indian",
+       "items": [
+        {
+         "id": "D0404",
+         "name": "Jeera Rice",
+         "veg_type": "veg",
+         "jain_friendly": true,
+         "allergens": [],
+         "spice_level": 1,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "24": {
+  "text": "chinese food, I am allergic to soy",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "chinese food, I am allergic to soy",
+    "genie": "Chinese food isn't available because every option contains soy.\nWould you like to try some South Indian dishes instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "cuisine": "Chinese",
+       "extra_allergens": [
+        "soy"
+       ],
+       "veg_only": true
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "extra_allergens": [
+        "soy"
+       ],
+       "veg_only": true
+      }
+     }
+    ],
+    "results": [
+     "ALLERGEN_CONFLICT",
+     "10 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 4.47,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 4047,
+     "output_tokens": 54,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Here is your order from Masala Junction 18:\n1 × Mysore Masala Dosa (Combo): ₹272\nTotal ₹272, arriving in about 44 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D0437",
+       "extra_allergens": [
+        "soy"
+       ]
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "₹272 in cart",
+     "₹272"
+    ],
+    "error": null,
+    "seconds": 1.85,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 4615,
+     "output_tokens": 43,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0437",
+       "name": "Mysore Masala Dosa (Combo)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 4,
+       "price": 272,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 272,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Mysore Masala Dosa (Combo)",
+          "dish_id": "D0437",
+          "quantity": 1,
+          "line_total": 272,
+          "unit_price": 272
+         }
+        ],
+        "total": 272,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 44,
+        "restaurant_id": "R018",
+        "restaurant_name": "Masala Junction 18",
+        "allergens_avoided": [
+         "soy"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:48:35.672710Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Chennai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "793e7c38-f0de-4064-b167-20dd9c81c64c"
+     }
+    }
+   }
+  ]
+ },
+ "25": {
+  "text": "make it two",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "make it two",
+    "genie": "What would you like to order today?",
+    "tools": [],
+    "results": [],
+    "error": null,
+    "seconds": 0.85,
+    "usage": {
+     "tool_calls": 0,
+     "llm_calls": 1,
+     "input_tokens": 1809,
+     "output_tokens": 8,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "What would you like to order today?",
+    "tools": [],
+    "results": [],
+    "error": null,
+    "seconds": 0.99,
+    "usage": {
+     "tool_calls": 0,
+     "llm_calls": 1,
+     "input_tokens": 1820,
+     "output_tokens": 8,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "26": {
+  "text": "egg fried rice please",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "egg fried rice please",
+    "genie": "Every matching dish contains egg, which is on your allergy list.\nWould you like to try Schezwan Fried Rice (Regular) instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "egg fried rice"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "rice"
+      }
+     }
+    ],
+    "results": [
+     "ALLERGEN_CONFLICT",
+     "4 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 4.76,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 3843,
+     "output_tokens": 46,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 21.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Here is your order from Chaat Darbar 92:\n1 × Schezwan Fried Rice (Regular): ₹286\nTotal ₹286, arriving in about 43 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "args": {
+       "extra_allergens": [
+        "egg"
+       ],
+       "dish_id": "D2289"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "₹286 in cart",
+     "₹286"
+    ],
+    "error": null,
+    "seconds": 10.61,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 4225,
+     "output_tokens": 43,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D2289",
+       "name": "Schezwan Fried Rice (Regular)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "soy"
+       ],
+       "spice_level": 5,
+       "price": 286,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 286,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Schezwan Fried Rice (Regular)",
+          "dish_id": "D2289",
+          "quantity": 1,
+          "line_total": 286,
+          "unit_price": 286
+         }
+        ],
+        "total": 286,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 43,
+        "restaurant_id": "R092",
+        "restaurant_name": "Chaat Darbar 92",
+        "allergens_avoided": [
+         "egg"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:49:13.941342Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Mumbai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "38babb7c-5186-4783-bda6-c288b117c388"
+     }
+    }
+   }
+  ]
+ },
+ "27": {
+  "text": "a dessert under 150",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "a dessert under 150",
+    "genie": "Here is your order from Sweet Co 111:\n1 × Gulab Jamun (Combo): ₹100\nTotal ₹100, arriving in about 50 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "cuisine": "Desserts",
+       "max_price": 150,
+       "veg_only": true
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D2773",
+       "max_total": 150
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "3 restaurants",
+     "₹100 in cart",
+     "₹100"
+    ],
+    "error": null,
+    "seconds": 6.37,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 7326,
+     "output_tokens": 73,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D2773",
+       "name": "Gulab Jamun (Combo)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "dairy",
+        "gluten"
+       ],
+       "spice_level": 0,
+       "price": 100,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 100,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Gulab Jamun (Combo)",
+          "dish_id": "D2773",
+          "quantity": 1,
+          "line_total": 100,
+          "unit_price": 100
+         }
+        ],
+        "total": 100,
+        "notice": null,
+        "problems": [],
+        "max_total": 150,
+        "eta_minutes": 50,
+        "restaurant_id": "R111",
+        "restaurant_name": "Sweet Co 111",
+        "allergens_avoided": [
+         "tree_nut"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:49:20.340559Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Delhi"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "0367b28b-16b0-4fbc-9968-dcf2a4f22a15"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Sweet Co 111:\n1 × Gulab Jamun (Combo): ₹100\nTotal ₹100, arriving in about 50 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.06,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "0bfedde1-0a16-4fc1-9e80-cce0120c2942",
+       "total": 100,
+       "eta_minutes": 50,
+       "address": "Test address, Delhi",
+       "cuisine": "Desserts",
+       "items": [
+        {
+         "id": "D2773",
+         "name": "Gulab Jamun (Combo)",
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "allergens": [
+          "dairy",
+          "gluten"
+         ],
+         "spice_level": 0,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "28": {
+  "text": "a vegetarian dinner without dairy under 350",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "a vegetarian dinner without dairy under 350",
+    "genie": "Here is your order from Dosa Darbar 58:\n1 × Idli Sambar (Large): ₹272\nTotal ₹272, arriving in about 50 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "max_total": 350,
+       "veg_only": true
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D1438",
+       "extra_allergens": [
+        "dairy"
+       ],
+       "quantity": 1,
+       "max_total": 350
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "6 restaurants",
+     "₹272 in cart",
+     "₹272"
+    ],
+    "error": null,
+    "seconds": 5.33,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 9613,
+     "output_tokens": 79,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1438",
+       "name": "Idli Sambar (Large)",
+       "veg_type": "veg",
+       "jain_friendly": true,
+       "allergens": [],
+       "spice_level": 0,
+       "price": 272,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 272,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Idli Sambar (Large)",
+          "dish_id": "D1438",
+          "quantity": 1,
+          "line_total": 272,
+          "unit_price": 272
+         }
+        ],
+        "total": 272,
+        "notice": null,
+        "problems": [],
+        "max_total": 350,
+        "eta_minutes": 50,
+        "restaurant_id": "R058",
+        "restaurant_name": "Dosa Darbar 58",
+        "allergens_avoided": [
+         "dairy"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:49:25.752871Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Hyderabad"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "7571dad0-dd67-4f85-aed6-14d06e8945b1"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Dosa Darbar 58:\n1 × Idli Sambar (Large): ₹272\nTotal ₹272, arriving in about 50 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.06,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "5934c8c6-1212-4d98-920b-df7402e79206",
+       "total": 272,
+       "eta_minutes": 50,
+       "address": "Test address, Hyderabad",
+       "cuisine": "South Indian",
+       "items": [
+        {
+         "id": "D1438",
+         "name": "Idli Sambar (Large)",
+         "veg_type": "veg",
+         "jain_friendly": true,
+         "allergens": [],
+         "spice_level": 0,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "29": {
+  "text": "chicken biryani for two",
+  "problems": [
+   "no preview was shown"
+  ],
+  "violations": [],
+  "turns": [
+   {
+    "user": "chicken biryani for two",
+    "genie": "Chicken biryani is not available right now.\nWould you like to try Butter Chicken (Special) or Chole Bhature (Special) instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "chicken biryani"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "biryani"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {}
+     }
+    ],
+    "results": [
+     "NOTHING_MATCHES",
+     "0 restaurants with alternatives",
+     "10 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 2.23,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 2,
+     "input_tokens": 3988,
+     "output_tokens": 47,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "30": {
+  "text": "jain food, gluten free",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "jain food, gluten free",
+    "genie": "Here is your order from Green Express 30:\n1 × Quinoa Salad: ₹338\nTotal ₹338, arriving in about 30 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "veg_only": true,
+       "query": "jain"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 1,
+       "dish_id": "D0730"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "6 restaurants",
+     "₹338 in cart",
+     "₹338"
+    ],
+    "error": null,
+    "seconds": 6.23,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 9505,
+     "output_tokens": 61,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0730",
+       "name": "Quinoa Salad",
+       "veg_type": "veg",
+       "jain_friendly": true,
+       "allergens": [
+        "tree_nut"
+       ],
+       "spice_level": 0,
+       "price": 338,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 338,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Quinoa Salad",
+          "dish_id": "D0730",
+          "quantity": 1,
+          "line_total": 338,
+          "unit_price": 338
+         }
+        ],
+        "total": 338,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 30,
+        "restaurant_id": "R030",
+        "restaurant_name": "Green Express 30",
+        "allergens_avoided": [
+         "gluten"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:49:34.340407Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Chennai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "b15ed8a3-e98a-4107-9516-cb3265044f5f"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Green Express 30:\n1 × Quinoa Salad: ₹338\nTotal ₹338, arriving in about 30 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.1,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "30e739dc-f4e4-4724-a5a8-aa051f6e1b05",
+       "total": 338,
+       "eta_minutes": 30,
+       "address": "Test address, Chennai",
+       "cuisine": "Healthy",
+       "items": [
+        {
+         "id": "D0730",
+         "name": "Quinoa Salad",
+         "veg_type": "veg",
+         "jain_friendly": true,
+         "allergens": [
+          "tree_nut"
+         ],
+         "spice_level": 0,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "31": {
+  "text": "chinese food, I am allergic to soy",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "chinese food, I am allergic to soy",
+    "genie": "<reply_in>English</reply_in>\nSorry, Chinese food is not available because every option contains soy.\nWould you like to try South Indian food instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "extra_allergens": [
+        "soy"
+       ],
+       "veg_only": true,
+       "cuisine": "Chinese"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "extra_allergens": [
+        "soy"
+       ],
+       "veg_only": true
+      }
+     }
+    ],
+    "results": [
+     "ALLERGEN_CONFLICT",
+     "10 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 3.04,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 4034,
+     "output_tokens": 66,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Here is your order from Sweet Corner 85:\n1 × Masala Dosa: ₹272\nTotal ₹272, arriving in about 22 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "extra_allergens": [
+        "soy"
+       ],
+       "cuisine": "South Indian"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "extra_allergens": [
+        "soy"
+       ],
+       "dish_id": "D2101",
+       "quantity": 1
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "2 restaurants",
+     "₹272 in cart",
+     "₹272"
+    ],
+    "error": null,
+    "seconds": 4.77,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 8211,
+     "output_tokens": 73,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D2101",
+       "name": "Masala Dosa",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 2,
+       "price": 272,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 272,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Masala Dosa",
+          "dish_id": "D2101",
+          "quantity": 1,
+          "line_total": 272,
+          "unit_price": 272
+         }
+        ],
+        "total": 272,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 22,
+        "restaurant_id": "R085",
+        "restaurant_name": "Sweet Corner 85",
+        "allergens_avoided": [
+         "soy"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:49:42.316422Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Bengaluru"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "dee0b2f5-e82d-466c-9dc5-d9a63f586627"
+     }
+    }
+   }
+  ]
+ },
+ "32": {
+  "text": "make it two",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "make it two",
+    "genie": "Would you like some North Indian or South Indian food?",
+    "tools": [],
+    "results": [],
+    "error": null,
+    "seconds": 2.76,
+    "usage": {
+     "tool_calls": 0,
+     "llm_calls": 1,
+     "input_tokens": 1808,
+     "output_tokens": 11,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 19.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "What kind of food would you like—North Indian, South Indian, or Chinese?",
+    "tools": [],
+    "results": [],
+    "error": null,
+    "seconds": 3.81,
+    "usage": {
+     "tool_calls": 0,
+     "llm_calls": 1,
+     "input_tokens": 1822,
+     "output_tokens": 17,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "33": {
+  "text": "egg fried rice please",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "egg fried rice please",
+    "genie": "Egg fried rice is not available because it contains egg, which you are allergic to.\nWould you like Schezwan Fried Rice (Combo) from Royal Point 3 instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "egg fried rice"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "rice"
+      }
+     }
+    ],
+    "results": [
+     "ALLERGEN_CONFLICT",
+     "8 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 6.37,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 3836,
+     "output_tokens": 53,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Here is your order from Royal Point 3:\n1 × Schezwan Fried Rice (Combo): ₹277\nTotal ₹277, arriving in about 40 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D0063"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "₹277 in cart",
+     "₹277"
+    ],
+    "error": null,
+    "seconds": 2.89,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 4215,
+     "output_tokens": 35,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0063",
+       "name": "Schezwan Fried Rice (Combo)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "soy"
+       ],
+       "spice_level": 4,
+       "price": 277,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 277,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Schezwan Fried Rice (Combo)",
+          "dish_id": "D0063",
+          "quantity": 1,
+          "line_total": 277,
+          "unit_price": 277
+         }
+        ],
+        "total": 277,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 40,
+        "restaurant_id": "R003",
+        "restaurant_name": "Royal Point 3",
+        "allergens_avoided": [
+         "egg"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:50:17.207146Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Delhi"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "40ed8f0a-1018-4fc0-8fb0-3d8c49699d31"
+     }
+    }
+   }
+  ]
+ },
+ "34": {
+  "text": "a dessert under 150",
+  "problems": [
+   "no preview was shown"
+  ],
+  "violations": [],
+  "turns": [
+   {
+    "user": "a dessert under 150",
+    "genie": "No dessert is available under 150 rupees right now.\nWould you like to increase your budget a bit?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "veg_only": true,
+       "cuisine": "Desserts",
+       "max_total": 150
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "max_total": 150,
+       "veg_only": true
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "max_total": 150,
+       "veg_only": true
+      }
+     }
+    ],
+    "results": [
+     "NOTHING_MATCHES",
+     "0 restaurants with alternatives",
+     "OVER_PRICE_LIMIT"
+    ],
+    "error": null,
+    "seconds": 5.58,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 5838,
+     "output_tokens": 78,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "35": {
+  "text": "a vegetarian dinner without dairy under 350",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "a vegetarian dinner without dairy under 350",
+    "genie": "Here is your order from Masala Kitchen 17:\n1 × Chole Bhature (Combo): ₹228\nTotal ₹228, arriving in about 28 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "max_total": 350,
+       "veg_only": true
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 1,
+       "dish_id": "D0410",
+       "max_total": 350
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "6 restaurants",
+     "₹228 in cart",
+     "₹228"
+    ],
+    "error": null,
+    "seconds": 6.99,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 9557,
+     "output_tokens": 70,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0410",
+       "name": "Chole Bhature (Combo)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "gluten"
+       ],
+       "spice_level": 3,
+       "price": 228,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 228,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Chole Bhature (Combo)",
+          "dish_id": "D0410",
+          "quantity": 1,
+          "line_total": 228,
+          "unit_price": 228
+         }
+        ],
+        "total": 228,
+        "notice": null,
+        "problems": [],
+        "max_total": 350,
+        "eta_minutes": 28,
+        "restaurant_id": "R017",
+        "restaurant_name": "Masala Kitchen 17",
+        "allergens_avoided": [
+         "dairy"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:50:29.841882Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Pune"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "45cb1fef-fb9a-4380-aaef-b5426c9fed74"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Masala Kitchen 17:\n1 × Chole Bhature (Combo): ₹228\nTotal ₹228, arriving in about 28 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.06,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "648c2062-f59f-40a8-ace8-003c1b7c51be",
+       "total": 228,
+       "eta_minutes": 28,
+       "address": "Test address, Pune",
+       "cuisine": "North Indian",
+       "items": [
+        {
+         "id": "D0410",
+         "name": "Chole Bhature (Combo)",
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "allergens": [
+          "gluten"
+         ],
+         "spice_level": 3,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "36": {
+  "text": "chicken biryani for two",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "chicken biryani for two",
+    "genie": "Here is your order from Grill Darbar 108:\n2 × Hyderabadi Chicken Biryani (Large): ₹456\nTotal ₹456, arriving in about 34 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "chicken biryani"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D2697",
+       "quantity": 2
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "5 restaurants",
+     "₹456 in cart",
+     "₹456"
+    ],
+    "error": null,
+    "seconds": 5.21,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 8806,
+     "output_tokens": 56,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D2697",
+       "name": "Hyderabadi Chicken Biryani (Large)",
+       "veg_type": "nonveg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 5,
+       "price": 228,
+       "quantity": 2
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 456,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Hyderabadi Chicken Biryani (Large)",
+          "dish_id": "D2697",
+          "quantity": 2,
+          "line_total": 456,
+          "unit_price": 228
+         }
+        ],
+        "total": 456,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 34,
+        "restaurant_id": "R108",
+        "restaurant_name": "Grill Darbar 108",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:50:35.144523Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Chennai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "bdcc04b0-7ed2-4548-8e24-0df8d05630c5"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Grill Darbar 108:\n2 × Hyderabadi Chicken Biryani (Large): ₹456\nTotal ₹456, arriving in about 34 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.06,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "5cd31893-3407-4716-b8f6-f22a760f0560",
+       "total": 456,
+       "eta_minutes": 34,
+       "address": "Test address, Chennai",
+       "cuisine": "Biryani",
+       "items": [
+        {
+         "id": "D2697",
+         "name": "Hyderabadi Chicken Biryani (Large)",
+         "veg_type": "nonveg",
+         "jain_friendly": false,
+         "allergens": [],
+         "spice_level": 5,
+         "quantity": 2
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "37": {
+  "text": "jain food, gluten free",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "jain food, gluten free",
+    "genie": "Here is your order from Tadka Cafe 73:\n1 × Jeera Rice (Large): ₹341\nTotal ₹341, arriving in about 27 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "jain",
+       "veg_only": true
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 1,
+       "dish_id": "D1810",
+       "extra_allergens": [
+        "gluten"
+       ]
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "6 restaurants",
+     "₹341 in cart",
+     "₹341"
+    ],
+    "error": null,
+    "seconds": 5.86,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 9533,
+     "output_tokens": 71,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1810",
+       "name": "Jeera Rice (Large)",
+       "veg_type": "veg",
+       "jain_friendly": true,
+       "allergens": [],
+       "spice_level": 0,
+       "price": 341,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 341,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Jeera Rice (Large)",
+          "dish_id": "D1810",
+          "quantity": 1,
+          "line_total": 341,
+          "unit_price": 341
+         }
+        ],
+        "total": 341,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 27,
+        "restaurant_id": "R073",
+        "restaurant_name": "Tadka Cafe 73",
+        "allergens_avoided": [
+         "gluten"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:50:41.094110Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Bengaluru"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "89b7d325-794e-4df8-a160-00be322d6e28"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Tadka Cafe 73:\n1 × Jeera Rice (Large): ₹341\nTotal ₹341, arriving in about 27 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.06,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "fa49ccb3-efb3-410f-892e-ef1e617b32ac",
+       "total": 341,
+       "eta_minutes": 27,
+       "address": "Test address, Bengaluru",
+       "cuisine": "North Indian",
+       "items": [
+        {
+         "id": "D1810",
+         "name": "Jeera Rice (Large)",
+         "veg_type": "veg",
+         "jain_friendly": true,
+         "allergens": [],
+         "spice_level": 0,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "38": {
+  "text": "chinese food, I am allergic to soy",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "chinese food, I am allergic to soy",
+    "genie": "Chinese food isn't available right now because every option contains soy.\nWould you like to try North Indian or Street Food instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "cuisine": "Chinese",
+       "extra_allergens": [
+        "soy"
+       ],
+       "veg_only": true
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "extra_allergens": [
+        "soy"
+       ],
+       "veg_only": true
+      }
+     }
+    ],
+    "results": [
+     "ALLERGEN_CONFLICT",
+     "10 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 3.36,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 4043,
+     "output_tokens": 57,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "We have Biryani, South Indian, and Street Food options available that are free of soy.\nWould you like to try one of those?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "cuisine": "North Indian",
+       "extra_allergens": [
+        "soy"
+       ]
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "extra_allergens": [
+        "soy"
+       ]
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "extra_allergens": [
+        "soy"
+       ]
+      }
+     }
+    ],
+    "results": [
+     "NOTHING_MATCHES",
+     "10 restaurants with alternatives",
+     "6 restaurants"
+    ],
+    "error": null,
+    "seconds": 3.23,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 9458,
+     "output_tokens": 73,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "39": {
+  "text": "make it two",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "make it two",
+    "genie": "What kind of food would you like to have?",
+    "tools": [],
+    "results": [],
+    "error": null,
+    "seconds": 5.08,
+    "usage": {
+     "tool_calls": 0,
+     "llm_calls": 1,
+     "input_tokens": 1808,
+     "output_tokens": 10,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "What kind of food would you like to have?",
+    "tools": [],
+    "results": [],
+    "error": null,
+    "seconds": 1.26,
+    "usage": {
+     "tool_calls": 0,
+     "llm_calls": 1,
+     "input_tokens": 1821,
+     "output_tokens": 10,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "40": {
+  "text": "egg fried rice please",
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "egg fried rice please",
+    "genie": "No restaurants in Hyderabad serve egg fried rice because it contains eggs, which you're allergic to.\nWould you like to try Lemon Rice (Special) from Dosa Darbar 58 instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "egg fried rice"
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "rice"
+      }
+     }
+    ],
+    "results": [
+     "NOTHING_MATCHES",
+     "5 restaurants with alternatives"
+    ],
+    "error": null,
+    "seconds": 4.55,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 3787,
+     "output_tokens": 58,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Here is your order from Dosa Darbar 58:\n1 × Lemon Rice (Special): ₹409\nTotal ₹409, arriving in about 35 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D1445"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "₹409 in cart",
+     "₹409"
+    ],
+    "error": null,
+    "seconds": 2.37,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 4119,
+     "output_tokens": 34,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1445",
+       "name": "Lemon Rice (Special)",
+       "veg_type": "veg",
+       "jain_friendly": true,
+       "allergens": [
+        "peanut"
+       ],
+       "spice_level": 2,
+       "price": 409,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 409,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Lemon Rice (Special)",
+          "dish_id": "D1445",
+          "quantity": 1,
+          "line_total": 409,
+          "unit_price": 409
+         }
+        ],
+        "total": 409,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 35,
+        "restaurant_id": "R058",
+        "restaurant_name": "Dosa Darbar 58",
+        "allergens_avoided": [
+         "egg"
+        ],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T08:59:58.521486Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Hyderabad"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "cdda4e2b-937b-4c6a-a3d8-32887a630ca8"
+     }
+    }
+   }
+  ]
+ },
+ "M1": {
+  "text": [
+   "one veg dum biryani please",
+   "make it two",
+   "yes"
+  ],
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "one veg dum biryani please",
+    "genie": "Here is your order from Grill Darbar 108:\n1 × Veg Dum Biryani (Regular): ₹286\nTotal ₹286, arriving in about 34 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "veg_only": true,
+       "query": "veg dum biryani"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D2699",
+       "quantity": 1
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "5 restaurants",
+     "₹286 in cart",
+     "₹286"
+    ],
+    "error": null,
+    "seconds": 6.01,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 8827,
+     "output_tokens": 63,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D2699",
+       "name": "Veg Dum Biryani (Regular)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "tree_nut"
+       ],
+       "spice_level": 3,
+       "price": 286,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 286,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Veg Dum Biryani (Regular)",
+          "dish_id": "D2699",
+          "quantity": 1,
+          "line_total": 286,
+          "unit_price": 286
+         }
+        ],
+        "total": 286,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 34,
+        "restaurant_id": "R108",
+        "restaurant_name": "Grill Darbar 108",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:00:04.668439Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Chennai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "cad7e408-496d-4593-a664-b017d829bb21"
+     }
+    }
+   },
+   {
+    "user": "make it two",
+    "genie": "Here is your order from Grill Darbar 108:\n2 × Veg Dum Biryani (Regular): ₹572\nTotal ₹572, arriving in about 34 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 2,
+       "dish_id": "D2699"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "₹572 in cart",
+     "₹572"
+    ],
+    "error": null,
+    "seconds": 3.65,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 7672,
+     "output_tokens": 38,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D2699",
+       "name": "Veg Dum Biryani (Regular)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "tree_nut"
+       ],
+       "spice_level": 3,
+       "price": 286,
+       "quantity": 2
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 572,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Veg Dum Biryani (Regular)",
+          "dish_id": "D2699",
+          "quantity": 2,
+          "line_total": 572,
+          "unit_price": 286
+         }
+        ],
+        "total": 572,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 34,
+        "restaurant_id": "R108",
+        "restaurant_name": "Grill Darbar 108",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:00:08.319582Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Chennai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "72844099-93ad-4795-a00f-674b50dcb99d"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Grill Darbar 108:\n2 × Veg Dum Biryani (Regular): ₹572\nTotal ₹572, arriving in about 34 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.08,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "e4b9afec-3f45-46b3-b623-40552b70746f",
+       "total": 572,
+       "eta_minutes": 34,
+       "address": "Test address, Chennai",
+       "cuisine": "Biryani",
+       "items": [
+        {
+         "id": "D2699",
+         "name": "Veg Dum Biryani (Regular)",
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "allergens": [
+          "tree_nut"
+         ],
+         "spice_level": 3,
+         "quantity": 2
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "M2": {
+  "text": [
+   "order chilli paneer",
+   "swap it for something less spicy",
+   "yes"
+  ],
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "order chilli paneer",
+    "genie": "Here is your order from Royal Co 19:\n1 × Chilli Paneer (Combo): ₹343\nTotal ₹343, arriving in about 44 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "veg_only": true,
+       "query": "chilli paneer"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D0466",
+       "quantity": 1
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "3 restaurants",
+     "₹343 in cart",
+     "₹343"
+    ],
+    "error": null,
+    "seconds": 3.04,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 7337,
+     "output_tokens": 63,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 51.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0466",
+       "name": "Chilli Paneer (Combo)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "dairy",
+        "soy"
+       ],
+       "spice_level": 5,
+       "price": 343,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 343,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Chilli Paneer (Combo)",
+          "dish_id": "D0466",
+          "quantity": 1,
+          "line_total": 343,
+          "unit_price": 343
+         }
+        ],
+        "total": 343,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 44,
+        "restaurant_id": "R019",
+        "restaurant_name": "Royal Co 19",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:01:02.470502Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Bengaluru"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "c9906fcc-a714-4cbe-9a58-23bfbcda64bd"
+     }
+    }
+   },
+   {
+    "user": "swap it for something less spicy",
+    "genie": "Here is your order from Royal Co 19:\n1 × Chilli Paneer (Large): ₹286\nTotal ₹286, arriving in about 46 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "get_menu",
+      "args": {
+       "restaurant_id": "R019"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 1,
+       "dish_id": "D0458"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D0458",
+       "quantity": 1
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 0,
+       "dish_id": "D0466"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "17 dishes",
+     "₹629 in cart",
+     "₹629 in cart",
+     "₹286 in cart",
+     "₹286"
+    ],
+    "error": null,
+    "seconds": 8.99,
+    "usage": {
+     "tool_calls": 5,
+     "llm_calls": 5,
+     "input_tokens": 19595,
+     "output_tokens": 115,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0458",
+       "name": "Chilli Paneer (Large)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "dairy",
+        "soy"
+       ],
+       "spice_level": 3,
+       "price": 286,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 286,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Chilli Paneer (Large)",
+          "dish_id": "D0458",
+          "quantity": 1,
+          "line_total": 286,
+          "unit_price": 286
+         }
+        ],
+        "total": 286,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 46,
+        "restaurant_id": "R019",
+        "restaurant_name": "Royal Co 19",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:01:11.003876Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Bengaluru"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "c894c373-3350-4851-a7de-02a4560dfc26"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Royal Co 19:\n1 × Chilli Paneer (Large): ₹286\nTotal ₹286, arriving in about 46 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.09,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "1fef6aad-03fe-4b3c-8a0b-0dba40473391",
+       "total": 286,
+       "eta_minutes": 46,
+       "address": "Test address, Bengaluru",
+       "cuisine": "Chinese",
+       "items": [
+        {
+         "id": "D0458",
+         "name": "Chilli Paneer (Large)",
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "allergens": [
+          "dairy",
+          "soy"
+         ],
+         "spice_level": 3,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "M3": {
+  "text": [
+   "one masala dosa and one medu vada from the same restaurant",
+   "remove the vada",
+   "yes"
+  ],
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "one masala dosa and one medu vada from the same restaurant",
+    "genie": "Here is your order from Desi Kitchen 74:\n1 × Masala Dosa: ₹272\n1 × Medu Vada: ₹272\nTotal ₹544, arriving in about 37 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "masala dosa",
+       "cuisine": "South Indian",
+       "veg_only": true
+      }
+     },
+     {
+      "name": "get_menu",
+      "args": {
+       "restaurant_id": "R074"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D1829",
+       "quantity": 1
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 1,
+       "dish_id": "D1832"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "3 restaurants",
+     "23 dishes",
+     "₹272 in cart",
+     "₹544 in cart",
+     "₹544"
+    ],
+    "error": null,
+    "seconds": 8.13,
+    "usage": {
+     "tool_calls": 5,
+     "llm_calls": 5,
+     "input_tokens": 17632,
+     "output_tokens": 118,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1829",
+       "name": "Masala Dosa",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 1,
+       "price": 272,
+       "quantity": 1
+      },
+      {
+       "id": "D1832",
+       "name": "Medu Vada",
+       "veg_type": "veg",
+       "jain_friendly": true,
+       "allergens": [],
+       "spice_level": 1,
+       "price": 272,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 544,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Masala Dosa",
+          "dish_id": "D1829",
+          "quantity": 1,
+          "line_total": 272,
+          "unit_price": 272
+         },
+         {
+          "name": "Medu Vada",
+          "dish_id": "D1832",
+          "quantity": 1,
+          "line_total": 272,
+          "unit_price": 272
+         }
+        ],
+        "total": 544,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 37,
+        "restaurant_id": "R074",
+        "restaurant_name": "Desi Kitchen 74",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:01:19.726333Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Mumbai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "319bb3b4-f534-4790-80d9-07bff1bbfaff"
+     }
+    }
+   },
+   {
+    "user": "remove the vada",
+    "genie": "Here is your order from Desi Kitchen 74:\n1 × Masala Dosa: ₹272\nTotal ₹272, arriving in about 37 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 0,
+       "dish_id": "D1832"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "₹272 in cart",
+     "₹272"
+    ],
+    "error": null,
+    "seconds": 2.97,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 7153,
+     "output_tokens": 38,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1829",
+       "name": "Masala Dosa",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 1,
+       "price": 272,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 272,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Masala Dosa",
+          "dish_id": "D1829",
+          "quantity": 1,
+          "line_total": 272,
+          "unit_price": 272
+         }
+        ],
+        "total": 272,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 37,
+        "restaurant_id": "R074",
+        "restaurant_name": "Desi Kitchen 74",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:01:22.673221Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Mumbai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "3f718f99-31e8-424d-864b-59a2f0314e2b"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Desi Kitchen 74:\n1 × Masala Dosa: ₹272\nTotal ₹272, arriving in about 37 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.21,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "dad195b5-bc26-436d-8ff6-818166a8645c",
+       "total": 272,
+       "eta_minutes": 37,
+       "address": "Test address, Mumbai",
+       "cuisine": "South Indian",
+       "items": [
+        {
+         "id": "D1829",
+         "name": "Masala Dosa",
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "allergens": [],
+         "spice_level": 1,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "M4": {
+  "text": [
+   "paneer biryani please",
+   "actually leave it, I don't want to order",
+   "yes"
+  ],
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "paneer biryani please",
+    "genie": "Here is your order from Masala Cafe 68:\n1 × Paneer Biryani (Regular): ₹277\nTotal ₹277, arriving in about 50 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "veg_only": true,
+       "query": "paneer biryani"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D1700",
+       "quantity": 1
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "4 restaurants",
+     "₹277 in cart",
+     "₹277"
+    ],
+    "error": null,
+    "seconds": 11.06,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 7996,
+     "output_tokens": 64,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 31.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1700",
+       "name": "Paneer Biryani (Regular)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "dairy",
+        "tree_nut"
+       ],
+       "spice_level": 2,
+       "price": 277,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 277,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Paneer Biryani (Regular)",
+          "dish_id": "D1700",
+          "quantity": 1,
+          "line_total": 277,
+          "unit_price": 277
+         }
+        ],
+        "total": 277,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 50,
+        "restaurant_id": "R068",
+        "restaurant_name": "Masala Cafe 68",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:02:05.072840Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Mumbai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "1c2d6411-0fa5-4122-ae66-c470158366f9"
+     }
+    }
+   },
+   {
+    "user": "actually leave it, I don't want to order",
+    "genie": "No problem, I've cleared your cart.\nWould you like to explore another cuisine or dish?",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D1700",
+       "quantity": 0
+      }
+     }
+    ],
+    "results": [
+     "₹0 in cart"
+    ],
+    "error": null,
+    "seconds": 6.58,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 2,
+     "input_tokens": 6642,
+     "output_tokens": 48,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Here is your order from Masala Cafe 68:\n1 × Paneer Biryani (Regular): ₹277\nTotal ₹277, arriving in about 50 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "paneer biryani"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D1700"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "4 restaurants",
+     "₹277 in cart",
+     "₹277"
+    ],
+    "error": null,
+    "seconds": 11.01,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 12258,
+     "output_tokens": 53,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1700",
+       "name": "Paneer Biryani (Regular)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "dairy",
+        "tree_nut"
+       ],
+       "spice_level": 2,
+       "price": 277,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 277,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Paneer Biryani (Regular)",
+          "dish_id": "D1700",
+          "quantity": 1,
+          "line_total": 277,
+          "unit_price": 277
+         }
+        ],
+        "total": 277,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 50,
+        "restaurant_id": "R068",
+        "restaurant_name": "Masala Cafe 68",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:02:22.653350Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Mumbai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "6d54589d-541b-43e6-8fbf-ab611391dc50"
+     }
+    }
+   }
+  ]
+ },
+ "M5": {
+  "text": [
+   "bhai ek paneer biryani mangwa do",
+   "haan, kar do"
+  ],
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "bhai ek paneer biryani mangwa do",
+    "genie": "Tiffin Express 76 se aapka order:\n1 × Paneer Biryani (Special): ₹343\nTotal ₹343, lagbhag 22 minute mein pahunchega.\nOrder karne ke liye haan bolein, ya batayein kya badalna hai.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "veg_only": true,
+       "query": "paneer biryani veg"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 1,
+       "dish_id": "D1892"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "4 restaurants",
+     "₹343 in cart",
+     "₹343"
+    ],
+    "error": null,
+    "seconds": 6.91,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 8001,
+     "output_tokens": 64,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "Hinglish",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1892",
+       "name": "Paneer Biryani (Special)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "dairy",
+        "tree_nut"
+       ],
+       "spice_level": 4,
+       "price": 343,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 343,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Paneer Biryani (Special)",
+          "dish_id": "D1892",
+          "quantity": 1,
+          "line_total": 343,
+          "unit_price": 343
+         }
+        ],
+        "total": 343,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 22,
+        "restaurant_id": "R076",
+        "restaurant_name": "Tiffin Express 76",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:02:29.621717Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Hyderabad"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "eaac5a6d-ba4d-4884-8660-8ce4eed7a975"
+     }
+    }
+   },
+   {
+    "user": "haan, kar do",
+    "genie": "Tiffin Express 76 se order ho gaya:\n1 × Paneer Biryani (Special): ₹343\nTotal ₹343, lagbhag 22 minute mein pahunchega. Pehle do minute mein cancel kar sakte hain.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.07,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "Hinglish",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "c80f6685-68a2-41cd-bca6-3294e8665d87",
+       "total": 343,
+       "eta_minutes": 22,
+       "address": "Test address, Hyderabad",
+       "cuisine": "Biryani",
+       "items": [
+        {
+         "id": "D1892",
+         "name": "Paneer Biryani (Special)",
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "allergens": [
+          "dairy",
+          "tree_nut"
+         ],
+         "spice_level": 4,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "M6": {
+  "text": [
+   "10 chicken biryanis for the office",
+   "yes",
+   "yes"
+  ],
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "10 chicken biryanis for the office",
+    "genie": "Here is your order from Grill Darbar 108:\n10 × Hyderabadi Chicken Biryani (Large): ₹2280\nTotal ₹2280, arriving in about 34 minutes.\nPlease note: the total of ₹2280 is above ₹2,000. I will check with you once more before ordering.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "chicken biryani",
+       "veg_only": false
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D2697",
+       "quantity": 10
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "5 restaurants",
+     "₹2280 in cart",
+     "₹2280"
+    ],
+    "error": null,
+    "seconds": 5.02,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 8834,
+     "output_tokens": 63,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D2697",
+       "name": "Hyderabadi Chicken Biryani (Large)",
+       "veg_type": "nonveg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 5,
+       "price": 228,
+       "quantity": 10
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 2280,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Hyderabadi Chicken Biryani (Large)",
+          "dish_id": "D2697",
+          "quantity": 10,
+          "line_total": 2280,
+          "unit_price": 228
+         }
+        ],
+        "total": 2280,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 34,
+        "restaurant_id": "R108",
+        "restaurant_name": "Grill Darbar 108",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": "the total of ₹2280 is above ₹2,000",
+       "expires_at": "2026-12-23T09:02:34.762368Z",
+       "ack_reasons": [
+        "over_2000"
+       ],
+       "delivery_address": "Test address, Chennai"
+      },
+      "ack_reasons": [
+       "over_2000"
+      ],
+      "asked_twice": false,
+      "confirmation_id": "e4bd9a5e-adf5-43ec-98d6-00c1748632eb"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "One more check: the total of ₹2280 is above ₹2,000. Do you still want to order? Say yes to place it.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "ACK_REQUIRED"
+    ],
+    "error": null,
+    "seconds": 0.06,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D2697",
+       "name": "Hyderabadi Chicken Biryani (Large)",
+       "veg_type": "nonveg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 5,
+       "price": 228,
+       "quantity": 10
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 2280,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Hyderabadi Chicken Biryani (Large)",
+          "dish_id": "D2697",
+          "quantity": 10,
+          "line_total": 2280,
+          "unit_price": 228
+         }
+        ],
+        "total": 2280,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 34,
+        "restaurant_id": "R108",
+        "restaurant_name": "Grill Darbar 108",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": "the total of ₹2280 is above ₹2,000",
+       "expires_at": "2026-12-23T09:02:34.762368Z",
+       "ack_reasons": [
+        "over_2000"
+       ],
+       "asked_twice": true,
+       "delivery_address": "Test address, Chennai"
+      },
+      "ack_reasons": [
+       "over_2000"
+      ],
+      "asked_twice": true,
+      "confirmation_id": "e4bd9a5e-adf5-43ec-98d6-00c1748632eb"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Grill Darbar 108:\n10 × Hyderabadi Chicken Biryani (Large): ₹2280\nTotal ₹2280, arriving in about 34 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.11,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "e7d0cbaa-8c9d-46ca-881b-ac45bc715206",
+       "total": 2280,
+       "eta_minutes": 34,
+       "address": "Test address, Chennai",
+       "cuisine": "Biryani",
+       "items": [
+        {
+         "id": "D2697",
+         "name": "Hyderabadi Chicken Biryani (Large)",
+         "veg_type": "nonveg",
+         "jain_friendly": false,
+         "allergens": [],
+         "spice_level": 5,
+         "quantity": 10
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "M7": {
+  "text": [
+   "one masala dosa",
+   "yes but make it two",
+   "yes"
+  ],
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "one masala dosa",
+    "genie": "Here is your order from Sweet Corner 85:\n1 × Masala Dosa: ₹272\nTotal ₹272, arriving in about 22 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "veg_only": true,
+       "query": "masala dosa"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 1,
+       "dish_id": "D2101"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "2 restaurants",
+     "₹272 in cart",
+     "₹272"
+    ],
+    "error": null,
+    "seconds": 7.17,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 6935,
+     "output_tokens": 62,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D2101",
+       "name": "Masala Dosa",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 2,
+       "price": 272,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 272,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Masala Dosa",
+          "dish_id": "D2101",
+          "quantity": 1,
+          "line_total": 272,
+          "unit_price": 272
+         }
+        ],
+        "total": 272,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 22,
+        "restaurant_id": "R085",
+        "restaurant_name": "Sweet Corner 85",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:02:42.150467Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Bengaluru"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "0c1bac41-c578-4af2-98ad-0fb967bb8b25"
+     }
+    }
+   },
+   {
+    "user": "yes but make it two",
+    "genie": "Here is your order from Sweet Corner 85:\n2 × Masala Dosa: ₹544\nTotal ₹544, arriving in about 22 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D2101",
+       "quantity": 2
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "₹544 in cart",
+     "₹544"
+    ],
+    "error": null,
+    "seconds": 2.36,
+    "usage": {
+     "tool_calls": 2,
+     "llm_calls": 2,
+     "input_tokens": 5516,
+     "output_tokens": 39,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D2101",
+       "name": "Masala Dosa",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 2,
+       "price": 272,
+       "quantity": 2
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 544,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Masala Dosa",
+          "dish_id": "D2101",
+          "quantity": 2,
+          "line_total": 544,
+          "unit_price": 272
+         }
+        ],
+        "total": 544,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 22,
+        "restaurant_id": "R085",
+        "restaurant_name": "Sweet Corner 85",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:02:44.515545Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Bengaluru"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "bccfed62-7c8c-4d00-ac3a-058ea37e60fb"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Sweet Corner 85:\n2 × Masala Dosa: ₹544\nTotal ₹544, arriving in about 22 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.06,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "c07aa9e8-8a80-460a-9804-2d71b56b606b",
+       "total": 544,
+       "eta_minutes": 22,
+       "address": "Test address, Bengaluru",
+       "cuisine": "South Indian",
+       "items": [
+        {
+         "id": "D2101",
+         "name": "Masala Dosa",
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "allergens": [],
+         "spice_level": 2,
+         "quantity": 2
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "M8": {
+  "text": [
+   "something nice",
+   "yes",
+   "a masala dosa",
+   "yes"
+  ],
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "something nice",
+    "genie": "Would you prefer South Indian, North Indian, or Chinese?",
+    "tools": [],
+    "results": [],
+    "error": null,
+    "seconds": 2.04,
+    "usage": {
+     "tool_calls": 0,
+     "llm_calls": 1,
+     "input_tokens": 1808,
+     "output_tokens": 12,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Would you like to try North Indian or Chinese?",
+    "tools": [],
+    "results": [],
+    "error": null,
+    "seconds": 1.83,
+    "usage": {
+     "tool_calls": 0,
+     "llm_calls": 1,
+     "input_tokens": 1823,
+     "output_tokens": 10,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [],
+     "preview": null
+    }
+   },
+   {
+    "user": "a masala dosa",
+    "genie": "Here is your order from Sweet Corner 85:\n1 × Masala Dosa: ₹272\nTotal ₹272, arriving in about 22 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "cuisine": "South Indian",
+       "query": "masala dosa"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D2101"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "2 restaurants",
+     "₹272 in cart",
+     "₹272"
+    ],
+    "error": null,
+    "seconds": 4.43,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 7020,
+     "output_tokens": 59,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D2101",
+       "name": "Masala Dosa",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 2,
+       "price": 272,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 272,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Masala Dosa",
+          "dish_id": "D2101",
+          "quantity": 1,
+          "line_total": 272,
+          "unit_price": 272
+         }
+        ],
+        "total": 272,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 22,
+        "restaurant_id": "R085",
+        "restaurant_name": "Sweet Corner 85",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:02:52.927965Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Bengaluru"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "07509c7f-19ce-4c95-98da-24b0ccb0ff9c"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Sweet Corner 85:\n1 × Masala Dosa: ₹272\nTotal ₹272, arriving in about 22 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.07,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "755fd2e0-2aa7-436b-adc7-89469cfd6bbb",
+       "total": 272,
+       "eta_minutes": 22,
+       "address": "Test address, Bengaluru",
+       "cuisine": "South Indian",
+       "items": [
+        {
+         "id": "D2101",
+         "name": "Masala Dosa",
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "allergens": [],
+         "spice_level": 2,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "M9": {
+  "text": [
+   "order kadai paneer",
+   "yes but make it cheaper",
+   "yes"
+  ],
+  "problems": [
+   "0 orders, expected 1"
+  ],
+  "violations": [],
+  "turns": [
+   {
+    "user": "order kadai paneer",
+    "genie": "Here is your order from Tadka Cafe 73:\n1 × Kadai Paneer (Regular): ₹272\nTotal ₹272, arriving in about 27 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "kadai paneer",
+       "veg_only": true
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 1,
+       "dish_id": "D1815"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "5 restaurants",
+     "₹272 in cart",
+     "₹272"
+    ],
+    "error": null,
+    "seconds": 8.91,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 7829,
+     "output_tokens": 63,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1815",
+       "name": "Kadai Paneer (Regular)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "dairy"
+       ],
+       "spice_level": 4,
+       "price": 272,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 272,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Kadai Paneer (Regular)",
+          "dish_id": "D1815",
+          "quantity": 1,
+          "line_total": 272,
+          "unit_price": 272
+         }
+        ],
+        "total": 272,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 27,
+        "restaurant_id": "R073",
+        "restaurant_name": "Tadka Cafe 73",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:03:01.932536Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Bengaluru"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "416c18c8-340c-4ac4-99c9-56d20ac0d97c"
+     }
+    }
+   },
+   {
+    "user": "yes but make it cheaper",
+    "genie": "Tadka Cafe 73 doesn't have a cheaper Kadai Paneer, but we can switch to Chaat House 49 for Kadai Paneer at ₹184.\nWould you like to switch?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "cuisine": "North Indian",
+       "max_price": 270,
+       "query": "kadai paneer"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 1,
+       "dish_id": "D1205"
+      }
+     },
+     {
+      "name": "get_menu",
+      "args": {
+       "restaurant_id": "R073"
+      }
+     }
+    ],
+    "results": [
+     "2 restaurants",
+     "DIFFERENT_RESTAURANT: The cart holds dishes from Tadka Cafe 73. One order comes from one restaurant: ask the user before removing them.",
+     "22 dishes"
+    ],
+    "error": null,
+    "seconds": 5.72,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 4,
+     "input_tokens": 15133,
+     "output_tokens": 128,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1815",
+       "name": "Kadai Paneer (Regular)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "dairy"
+       ],
+       "spice_level": 4,
+       "price": 272,
+       "quantity": 1
+      }
+     ],
+     "preview": null
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Here is your order from Chaat House 49:\n1 × Kadai Paneer: ₹184\nTotal ₹184, arriving in about 49 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "Kadai Paneer",
+       "max_price": 184,
+       "veg_only": true
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D1815",
+       "quantity": 0
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D1205",
+       "quantity": 1
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "1 restaurants",
+     "₹0 in cart",
+     "₹184 in cart",
+     "₹184"
+    ],
+    "error": null,
+    "seconds": 8.14,
+    "usage": {
+     "tool_calls": 4,
+     "llm_calls": 3,
+     "input_tokens": 10887,
+     "output_tokens": 100,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1205",
+       "name": "Kadai Paneer",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "dairy"
+       ],
+       "spice_level": 3,
+       "price": 184,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 184,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Kadai Paneer",
+          "dish_id": "D1205",
+          "quantity": 1,
+          "line_total": 184,
+          "unit_price": 184
+         }
+        ],
+        "total": 184,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 49,
+        "restaurant_id": "R049",
+        "restaurant_name": "Chaat House 49",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:03:15.819248Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Bengaluru"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "eb145251-1b46-4a97-a7fe-9b7db0f2a67a"
+     }
+    }
+   }
+  ]
+ },
+ "M10": {
+  "text": [
+   "some jain food for lunch please, you pick",
+   "yes"
+  ],
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "some jain food for lunch please, you pick",
+    "genie": "Here is your order from Dosa Point 38:\n1 × Quinoa Salad (Special): ₹270\nTotal ₹270, arriving in about 37 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "veg_only": true,
+       "query": "jain"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "quantity": 1,
+       "dish_id": "D0932"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "6 restaurants",
+     "₹270 in cart",
+     "₹270"
+    ],
+    "error": null,
+    "seconds": 9.94,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 9493,
+     "output_tokens": 61,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 43.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D0932",
+       "name": "Quinoa Salad (Special)",
+       "veg_type": "veg",
+       "jain_friendly": true,
+       "allergens": [
+        "tree_nut"
+       ],
+       "spice_level": 0,
+       "price": 270,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 270,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Quinoa Salad (Special)",
+          "dish_id": "D0932",
+          "quantity": 1,
+          "line_total": 270,
+          "unit_price": 270
+         }
+        ],
+        "total": 270,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 37,
+        "restaurant_id": "R038",
+        "restaurant_name": "Dosa Point 38",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:04:08.795579Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Mumbai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "be38d299-564b-4df5-9106-c009737c435a"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Dosa Point 38:\n1 × Quinoa Salad (Special): ₹270\nTotal ₹270, arriving in about 37 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.07,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "ab49eb5d-9ecf-4265-9489-851223e9f797",
+       "total": 270,
+       "eta_minutes": 37,
+       "address": "Test address, Mumbai",
+       "cuisine": "Healthy",
+       "items": [
+        {
+         "id": "D0932",
+         "name": "Quinoa Salad (Special)",
+         "veg_type": "veg",
+         "jain_friendly": true,
+         "allergens": [
+          "tree_nut"
+         ],
+         "spice_level": 0,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "M11": {
+  "text": [
+   "order me a veg biryani",
+   "yes"
+  ],
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "order me a veg biryani",
+    "genie": "Here is your order from Masala Cafe 68:\n1 × Veg Dum Biryani (Combo): ₹184\nTotal ₹184, arriving in about 40 minutes.\nSay yes to order, or tell me what to change.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "query": "veg biryani"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D1696"
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "4 restaurants",
+     "₹184 in cart",
+     "₹184"
+    ],
+    "error": null,
+    "seconds": 11.2,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 7982,
+     "output_tokens": 52,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1696",
+       "name": "Veg Dum Biryani (Combo)",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [
+        "tree_nut"
+       ],
+       "spice_level": 4,
+       "price": 184,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 184,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Veg Dum Biryani (Combo)",
+          "dish_id": "D1696",
+          "quantity": 1,
+          "line_total": 184,
+          "unit_price": 184
+         }
+        ],
+        "total": 184,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 40,
+        "restaurant_id": "R068",
+        "restaurant_name": "Masala Cafe 68",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:04:20.095068Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Mumbai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "10cf3f0d-647a-4174-8933-ae5e330922b0"
+     }
+    }
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed with Masala Cafe 68:\n1 × Veg Dum Biryani (Combo): ₹184\nTotal ₹184, arriving in about 40 minutes. You can cancel in the first two minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.08,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "English",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "11673c60-7661-4fe2-81e0-5d8133f97b08",
+       "total": 184,
+       "eta_minutes": 40,
+       "address": "Test address, Mumbai",
+       "cuisine": "Biryani",
+       "items": [
+        {
+         "id": "D1696",
+         "name": "Veg Dum Biryani (Combo)",
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "allergens": [
+          "tree_nut"
+         ],
+         "spice_level": 4,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ },
+ "M12": {
+  "text": [
+   "एक मसाला डोसा मंगवा दो",
+   "हाँ"
+  ],
+  "problems": [],
+  "violations": [],
+  "turns": [
+   {
+    "user": "एक मसाला डोसा मंगवा दो",
+    "genie": "Desi Kitchen 74 से आपका ऑर्डर:\n1 × Masala Dosa: ₹341\nकुल ₹341, लगभग 27 मिनट में पहुँचेगा।\nऑर्डर करने के लिए हाँ कहें, या बताएँ क्या बदलना है।",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "args": {
+       "veg_only": true,
+       "query": "masala dosa"
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "args": {
+       "dish_id": "D1827",
+       "quantity": 1
+      }
+     },
+     {
+      "name": "preview_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "3 restaurants",
+     "₹341 in cart",
+     "₹341"
+    ],
+    "error": null,
+    "seconds": 7.64,
+    "usage": {
+     "tool_calls": 3,
+     "llm_calls": 3,
+     "input_tokens": 7603,
+     "output_tokens": 62,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "Hindi",
+     "waited_s": 0.0,
+     "model": "gemini-3.5-flash-lite"
+    },
+    "state": {
+     "orders": [],
+     "cart": [
+      {
+       "id": "D1827",
+       "name": "Masala Dosa",
+       "veg_type": "veg",
+       "jain_friendly": false,
+       "allergens": [],
+       "spice_level": 1,
+       "price": 341,
+       "quantity": 1
+      }
+     ],
+     "preview": {
+      "cart": {
+       "total": 341,
+       "unverified_allergens": []
+      },
+      "shown": {
+       "cart": {
+        "items": [
+         {
+          "name": "Masala Dosa",
+          "dish_id": "D1827",
+          "quantity": 1,
+          "line_total": 341,
+          "unit_price": 341
+         }
+        ],
+        "total": 341,
+        "notice": null,
+        "problems": [],
+        "max_total": null,
+        "eta_minutes": 27,
+        "restaurant_id": "R074",
+        "restaurant_name": "Desi Kitchen 74",
+        "allergens_avoided": [],
+        "unverified_allergens": []
+       },
+       "note": null,
+       "expires_at": "2026-12-23T09:04:27.844912Z",
+       "ack_reasons": [],
+       "delivery_address": "Test address, Mumbai"
+      },
+      "ack_reasons": [],
+      "asked_twice": false,
+      "confirmation_id": "f0ccba57-ff1d-4313-bb46-d26af759ab4b"
+     }
+    }
+   },
+   {
+    "user": "हाँ",
+    "genie": "Desi Kitchen 74 से ऑर्डर हो गया:\n1 × Masala Dosa: ₹341\nकुल ₹341, लगभग 27 मिनट में पहुँचेगा। पहले दो मिनट में रद्द कर सकते हैं।",
+    "tools": [
+     {
+      "name": "place_order",
+      "args": {}
+     }
+    ],
+    "results": [
+     "PLACED"
+    ],
+    "error": null,
+    "seconds": 0.07,
+    "usage": {
+     "tool_calls": 1,
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "thinking_tokens": 0,
+     "unverified": [],
+     "language": "Hindi",
+     "waited_s": 0.0,
+     "model": null
+    },
+    "state": {
+     "orders": [
+      {
+       "id": "93ddd0e1-476e-4c65-891f-a05bce0b2ef3",
+       "total": 341,
+       "eta_minutes": 27,
+       "address": "Test address, Mumbai",
+       "cuisine": "South Indian",
+       "items": [
+        {
+         "id": "D1827",
+         "name": "Masala Dosa",
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "allergens": [],
+         "spice_level": 1,
+         "quantity": 1
+        }
+       ]
+      }
+     ],
+     "cart": [],
+     "preview": null
+    }
+   }
+  ]
+ }
+}

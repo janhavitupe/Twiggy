@@ -58,7 +58,8 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at   timestamptz NOT NULL
 );
 
--- One Genie conversation per user. No email, name or address is copied here by the app.
+-- One Genie conversation per user. `pending` holds the open preview, delivery address included, so a page
+-- reload can show it again. None of that address goes to the model.
 CREATE TABLE IF NOT EXISTS chats (
   user_id    uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   messages   jsonb NOT NULL DEFAULT '[]',       -- what the user sees, last 40

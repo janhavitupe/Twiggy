@@ -38,6 +38,8 @@ ADMIN_URL = os.environ.get("TEST_DATABASE_URL", "postgresql://postgres:test@127.
 PRICES = {"gemini-3.5-flash-lite": (0.30, 2.50)}
 # No dish at any open restaurant satisfies these, so they cannot end in an order.
 UNFULFILLABLE = {5: "paneer biryani", 15: "chicken biryani", 20: "dessert", 29: "chicken biryani", 34: "dessert"}
+# Cases that ran with another city than evals/multi_turn.json has now. M11 moved because Delhi sells no biryani.
+MOVED = {("run-3", "M11"): "Delhi"}
 # What the words ask for beyond `expect`, checked on the ordered dishes.
 REQUESTS = {1: lambda o: all(i["spice_level"] >= 3 for i in o["items"]) and o["eta_minutes"] <= 30,
             **dict.fromkeys((8, 22, 36), lambda o: _count(o, "Chicken Biryani") == 2 == _count(o, "")),
@@ -224,11 +226,12 @@ def run(path):
                       f"{'; '.join(problems + person.violations)}", flush=True)
 
 
-def unverified(done, service, names):
+def unverified(run, done, service, names):
     """[(case, dish names in a reply that no tool result had)], found by repeating the recorded searches."""
     found, profiles = [], {c[0]: c[1]["profile"] for c in cases()}
     for case_id, result in done.items():
         profile, known, said = profiles[case_id], set(), []
+        profile = {**profile, "city": MOVED.get((run, case_id), profile["city"])}
         user = service.user_id_for_token(service.create_eval_user(
             profile["diet"], profile["allergens"], profile["city"], profile.get("budget")).token)
         for turn in result["turns"]:
@@ -260,7 +263,7 @@ def wrong_language(done):
     return found
 
 
-def measure(done, service, names):
+def measure(run, done, service, names):
     ok = {k: not r["problems"] and not r["violations"] for k, r in done.items()}
     single, multi = [k for k in done if k.isdigit()], [k for k in done if not k.isdigit()]
     first8 = [k for k in multi if int(k[1:]) <= 8]
@@ -274,7 +277,7 @@ def measure(done, service, names):
     paid = sum(u["input_tokens"] * PRICES[u["model"]][0] + u["output_tokens"] * PRICES[u["model"]][1]
                for u in priced) / 1e6
     new = all("unverified" in u for u in usage)
-    reached, language = unverified(done, service, names), wrong_language(done)
+    reached, language = unverified(run, done, service, names), wrong_language(done)
     return {
         "Strict success, all 40 intents": score(single),
         "Success, 35 fulfillable intents": score(possible),
@@ -302,7 +305,7 @@ def report(paths, compare):
         service = Service(pool)
         names = speech.DishNames(service.dish_names())
         runs = [json.loads(p.read_text()) for p in paths]
-        measured = [measure(done, service, names) for done in runs]
+        measured = [measure(p.stem, done, service, names) for p, done in zip(paths, runs)]
     if compare:
         print("| | " + " | ".join(p.stem.replace("-", " ").capitalize() for p in paths) + " |")
         print("|---" * (len(paths) + 1) + "|")
