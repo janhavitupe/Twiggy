@@ -60,12 +60,45 @@ picked North Indian and showed a preview when it should have asked again. Nothin
 - Replies are checked before they are shown. A sentence that claims an order was placed, or names a dish no
   tool returned in this chat, is dropped.
 
-## Data
+## Data model
+
+```mermaid
+erDiagram
+  restaurants ||--o{ dishes : sells
+  users ||--o{ api_tokens : "MCP access"
+  users ||--o| chats : "one Genie chat"
+  users ||--o| carts : "one live cart"
+  carts ||--o{ cart_items : holds
+  dishes ||--o{ cart_items : "is in"
+  users ||--o{ confirmations : "previews"
+  confirmations ||--o| orders : "allows at most one"
+  users ||--o{ orders : places
+  restaurants ||--o{ orders : receives
+  orders ||--|{ order_items : "copies name and price"
+  sessions }o--|| users : "through auth_user_id"
+```
+
+A cart keeps the limits stated in the conversation (extra allergens, maximum total), so they outlast one message.
+An order copies the address, dish names and prices, so later changes do not rewrite it. `orders.confirmation_id`
+is unique, so the database itself refuses a second order from one preview.
 
 Postgres holds users, carts, confirmations, orders, chats and hashed tokens (`schema.sql`). Every query for
 a cart, order, confirmation or chat is filtered by the user behind the token. Passwords and emails stay in
 Neon Auth. Order status is not stored: it is calculated from the time the order was placed, so the simulator
 needs no background job.
+
+## Trade-offs
+
+| Choice | Instead of | Gained | Given up |
+|---|---|---|---|
+| Genie calls the public MCP server | Calling the service layer directly | The same tools and rules as every client, used in every chat | An extra local request per tool call |
+| Code places orders after a clear yes | Letting the model call `place_order` | No order without a yes | Unusual ways of saying yes need another message |
+| Descriptions are never returned | Filtering out injected text | Nothing to filter wrongly | Assistants cannot quote a description |
+| One hard rule layer, strict by default | Asking the model to be careful | The same answer every time | Some safe dishes are refused when an allergen cannot be checked |
+| Status calculated from the clock | A background job | Nothing to run or crash | Status cannot react to real events |
+| The page asks for order status every 5 seconds | A push connection | Works through any proxy and survives a dropped connection | Up to 5 seconds late |
+| Small, free Gemini model | A larger paid one | Free, about 5 seconds per message | Weaker wording, a daily limit, and more checks in code |
+| One server process, limits in memory | Redis | One thing to deploy | Cannot run several copies as it is |
 
 ## Known limits
 

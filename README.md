@@ -9,6 +9,16 @@ the same MCP tools. Diet, allergy, budget and confirmation rules are enforced in
 - MCP server: `https://twiggy-production-84e7acff.up.railway.app/mcp` ([get a test token](#get-a-test-token))
 - API reference: https://twiggy-production-84e7acff.up.railway.app/docs
 
+**Test logins** for the web app, both with the password `twiggy-demo-2026`:
+
+| Email | Profile |
+|---|---|
+| `demo-veg@example.com` | Veg, peanut allergy, Bengaluru |
+| `demo-nonveg@example.com` | Eats everything, shellfish allergy, Mumbai, usual budget ₹500 |
+
+These accounts are public, so other people may change their chat, cart or profile. Signing up takes a minute
+and needs no email check.
+
 | Folder | What it is |
 |---|---|
 | `app/` | FastAPI: the commerce rules, REST API, MCP server at `/mcp`, and Genie |
@@ -17,12 +27,29 @@ the same MCP tools. Diet, allergy, budget and confirmation rules are enforced in
 | `ARCHITECTURE.md` | How it fits together, and why |
 | `dataset/` | 120 restaurants, 3,000 dishes and 40 sample intents |
 
+## Feature status
+
+| | Feature | Status |
+|---|---|---|
+| M1 | Sign up, log in, profile, one owner per cart and order | Done |
+| M2 | Search filters, menus, carts, order lifecycle, closed restaurants | Done |
+| M3 | MCP server: 8 tools, schemas, per-user tokens, confirmation id | Done; checked in MCP Inspector |
+| M4 | Genie: multi-turn edits, one clarifying question, preview before "yes" | Done; known misses are under [Evals](#evals) |
+| M5 | Guardrails in code: allergens, diet, ₹2,000 check, injected text | Done |
+| M6 | Eval script and results | Done: 40 intents and 12 conversations |
+| G1 | Streaming replies and a readable tool-call trace | Done |
+| G2 | Preference memory from past orders | Not built |
+| G3 | Live order tracking | Partly: the order panel updates every 5 seconds; updates are not pushed into the chat |
+| Bonus | Hinglish, and Hindi script | Done |
+| Bonus | Voice in and out | Built; tested in a browser with a simulated microphone |
+| Bonus | Group orders; suggestions by time or weather | Not built |
+
 ## Run
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-npm install && npx neon@latest deploy   # writes .env.local; or export DATABASE_URL yourself
+npm install && npx neon@latest deploy   # writes .env.local; or copy .env.example to .env.local
 python seed.py dataset
 WEB_ORIGIN=http://localhost:3000 uvicorn --factory app.main:create_app
 ```
@@ -225,3 +252,26 @@ Notes on the numbers:
   `<reply_in>` tag; code now removes these.
 - Case-by-case reports and full transcripts are in `evals/results/`.
 
+## AI usage log
+
+| Where | Tool | Used for |
+|---|---|---|
+| Building it | Claude Code (Claude Opus 5.6) | Writing the code, tests, eval script and documents, and debugging deploys |
+| Inside the app | Google Gemini (`gemini-3.5-flash-lite`, backup `gemini-3.1-flash-lite`) | Understanding chat messages and choosing dishes |
+| Not used | | No AI model scores the evals; they are checked from tool calls and the database |
+
+How the work was split:
+
+- **Decided by the author:** the stack and hosting, the allergen mappings, the confirmation and second-yes rules,
+  what may be sent to Gemini, how evals are scored, and when to stop tuning. Plans were reviewed and changed
+  before they were built, and the author ran the merges and deploys.
+- **Written by Claude Code:** the implementation. Its commits carry a `Co-Authored-By: Claude` line.
+- **How it was checked:** automated tests on every push, four saved eval runs including the failures, a smoke test
+  against the live site, and hand-testing on the live web app.
+
+Mistakes the checks caught:
+
+- "Jain lunch" found nothing, because search looked for both words in dish names. Found by eval run 1.
+- Genie suggested dishes Twiggy does not sell and answered English messages in Hinglish. Found by reading run 2.
+- A test case expected biryani in Delhi, where nobody sells it. Found by run 3; the test was wrong.
+- Chat stopped when Gemini's daily quota ran out. Found by the live smoke test, and led to the backup model.
