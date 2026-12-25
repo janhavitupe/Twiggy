@@ -3,9 +3,10 @@ import { useCallback, useEffect, useState } from "react";
 import { ApiError, api, onWaking, session } from "../lib/api.ts";
 import type { Profile } from "../lib/types.ts";
 import { Chat } from "./chat.tsx";
+import { Connect } from "./connect.tsx";
 import { ProfileForm, SignIn } from "./forms.tsx";
 
-type Screen = "loading" | "sign-in" | "profile" | "chat" | "failed";
+type Screen = "loading" | "sign-in" | "profile" | "chat" | "connect" | "failed";
 
 export default function Page() {
   const [screen, setScreen] = useState<Screen>("loading");
@@ -36,7 +37,8 @@ export default function Page() {
     <div className="shell">
       <header>
         <h1>Twiggy <span>Genie</span></h1>
-        {(screen === "chat" || screen === "profile") && <nav>
+        {(screen === "chat" || screen === "profile" || screen === "connect") && <nav>
+          {screen === "chat" && <button onClick={() => setScreen("connect")}>Connect AI</button>}
           {screen === "chat" && <button onClick={() => setScreen("profile")}>Profile</button>}
           <button onClick={logOut}>Log out</button>
         </nav>}
@@ -46,6 +48,7 @@ export default function Page() {
       {screen === "failed" && <main className="center"><p>{problem}</p><button className="main" onClick={open}>Try again</button></main>}
       {screen === "sign-in" && <SignIn onDone={open} />}
       {screen === "profile" && <ProfileForm profile={profile} onDone={open} onCancel={profile ? () => setScreen("chat") : undefined} />}
+      {screen === "connect" && <Connect onBack={() => setScreen("chat")} />}
       {screen === "chat" && profile && <Chat profile={profile} onSignedOut={leave} />}
     </div>
   );

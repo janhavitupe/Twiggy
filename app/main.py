@@ -256,6 +256,12 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
         """A 90-day token to paste into an MCP client."""
         return service.create_token(with_profile(subject))
 
+    @app.delete("/api/tokens")
+    def delete_tokens(subject: SignedIn):
+        """Disconnect every assistant. Needs a login: a token cannot do this."""
+        service.delete_tokens(with_profile(subject))
+        return {"ok": True}
+
     def limit_eval_tokens(request: Request):
         wait = limiter.retry_after(client_ip(request))
         if wait:
