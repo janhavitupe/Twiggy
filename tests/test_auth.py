@@ -278,3 +278,18 @@ def test_web_app_session_travels_in_a_header(web):
 def test_session_is_not_in_the_body_for_other_origins(web):
     body = {"email": f"{uuid.uuid4().hex}@example.com", "password": PASSWORD, "name": "Asha"}
     assert "session" not in web.post("/api/auth/signup", json=body, headers={"Origin": "https://evil.example"}).json()
+
+
+def test_disconnecting_assistants_ends_only_my_tokens(account):
+    (me, _), (other, _) = account(), account()
+    mine = [me.post("/api/tokens").json()["token"] for _ in range(2)]
+    theirs = other.post("/api/tokens").json()["token"]
+
+    def works(token):
+        return httpx.get(f"{me.base_url}/api/cart", headers={"Authorization": f"Bearer {token}"}).status_code
+    assert [works(t) for t in (*mine, theirs)] == [200, 200, 200]
+    refused = httpx.delete(f"{me.base_url}/api/tokens", headers={"Authorization": f"Bearer {mine[0]}"})
+    assert refused.status_code == 401
+    me.delete("/api/tokens").raise_for_status()
+    assert [works(t) for t in (*mine, theirs)] == [401, 401, 200]
+    assert me.get("/api/chat").status_code == 200  # the browser login is separate

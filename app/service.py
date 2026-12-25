@@ -93,6 +93,11 @@ class Service:
         with self._tx() as cur:
             cur.execute("DELETE FROM api_tokens WHERE token_hash = %s", (_hash(token),))
 
+    def delete_tokens(self, user_id):
+        """Disconnect every MCP client of this user."""
+        with self._tx() as cur:
+            cur.execute("DELETE FROM api_tokens WHERE user_id = %s", (user_id,))
+
     def user_id_for_token(self, token):
         """Accepts a Twiggy token or a Neon Auth JWT. None if neither names a Twiggy user."""
         if not token.startswith(TOKEN_PREFIX):

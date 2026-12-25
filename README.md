@@ -38,6 +38,7 @@ and needs no email check.
 | M5 | Guardrails in code: allergens, diet, ₹2,000 check, injected text | Done |
 | M6 | Eval script and results | Done: 40 intents and 12 conversations |
 | G1 | Streaming replies and a readable tool-call trace | Done |
+| Extra | "Connect AI" page: get a token and setup steps for your own assistant, or switch tokens off | Done |
 | G2 | Preference memory from past orders | Not built |
 | G3 | Live order tracking | Partly: the order panel updates every 5 seconds; updates are not pushed into the chat |
 | Bonus | Hinglish, and Hindi script | Done |
@@ -90,7 +91,9 @@ blocks such cookies, so it gets the session in the login response and sends it i
 header instead. It keeps it in `localStorage`, which a script injected into the page could read; the page's
 Content-Security-Policy lets it connect only to the API. The API stores only a hash of the session.
 
-To use your own account in an MCP client, `POST /api/tokens` while logged in returns a 90-day token.
+To use your own account in an MCP client, open **Connect AI** in the web app. It creates a 90-day token (`POST
+/api/tokens`) and shows the setup for Claude Desktop, Cursor, VS Code and Claude Code. "Disconnect all
+assistants" (`DELETE /api/tokens`) switches every token off.
 
 ## Get a test token
 
