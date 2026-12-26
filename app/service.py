@@ -462,6 +462,33 @@ class Service:
                         (order.order_id,))
             return self._order(cur, user_id, order_id)
 
+    def usual(self, user_id):
+        """The dish this user orders most, or None. Skips any they could not order now."""
+        with self._tx() as cur:
+            user, cart = self._user(cur, user_id), self._cart(cur, user_id)
+            past = cur.execute(
+                """SELECT i.dish_id, count(*) AS times,
+                          (array_agg(i.quantity ORDER BY o.placed_at DESC))[1] AS quantity
+                   FROM order_items i JOIN orders o ON o.id = i.order_id
+                   WHERE o.user_id = %s AND o.cancelled_at IS NULL
+                   GROUP BY i.dish_id ORDER BY times DESC, max(o.placed_at) DESC, i.dish_id""",
+                (user_id,)).fetchall()
+            dishes = {d["id"]: d for d in cur.execute(
+                DISH_SQL + " WHERE d.id = ANY(%s)", ([p["dish_id"] for p in past],))}
+        for p in past:
+            pick = self._pick(user, cart, dishes[p["dish_id"]], p["quantity"], p["times"])
+            if pick:
+                return pick
+        return None
+
+    def _pick(self, user, cart, dish, quantity=1, times=0):
+        """The dish as a suggestion, or None if a rule would refuse it as an order of its own."""
+        item = {**dish, "quantity": quantity}
+        if self._problems(user, {**cart, "items": [item]}):
+            return None
+        return m.Pick(dish_id=dish["id"], name=dish["name"], restaurant_name=dish["r_name"],
+                      quantity=quantity, total=self._total([item]), times_ordered=times)
+
     def _order(self, cur, user_id, order_id=None):
         """One of the user's orders; the latest when order_id is None."""
         row = cur.execute(

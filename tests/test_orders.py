@@ -211,3 +211,55 @@ def test_status_and_cancel_window(service, db, ready, refused):
     db.execute("UPDATE orders SET placed_at = now() - interval '110 seconds' WHERE id = %s", (order_id,))
     assert fast.cancel_order(me, order_id).status == "CANCELLED"
     refused("CANNOT_CANCEL", fast.cancel_order, me, order_id)
+
+
+# ---------- "your usual" ----------
+
+@pytest.fixture
+def buy(service):
+    def order(me, dish, quantity=1):
+        service.add_to_cart(me, dish["id"], quantity)
+        return service.place_order(me, service.preview_order(me).confirmation_id)
+    return order
+
+
+def test_usual_is_the_most_ordered_dish_with_its_last_quantity(service, user, dish, buy):
+    me = user()
+    often = dish(PLAIN)
+    once = dish(f"{PLAIN} AND d.id <> '{often['id']}'")
+    assert service.usual(me) is None
+    buy(me, often)
+    buy(me, often, 2)
+    buy(me, once)
+    pick = service.usual(me)
+    assert (pick.dish_id, pick.quantity, pick.total, pick.times_ordered) == (
+        often["id"], 2, 2 * often["price"], 2)
+    assert service.usual(user()) is None  # nobody else sees it
+
+
+def test_cancelled_orders_are_not_a_usual(service, user, dish, buy):
+    me = user()
+    service.cancel_order(me, buy(me, dish(PLAIN)).order_id)
+    assert service.usual(me) is None
+
+
+@pytest.mark.parametrize("change", ["diet", "allergy", "city", "closed"])
+def test_usual_skips_what_cannot_be_ordered_now(service, db, user, dish, buy, change):
+    me = user()
+    often = dish("d.veg_type = 'nonveg' AND 'dairy' = ANY(d.allergens)")
+    other = dish(f"{PLAIN} AND d.veg_type = 'veg' AND d.restaurant_id <> '{often['restaurant_id']}'")
+    buy(me, often)
+    buy(me, often)
+    buy(me, other)
+    assert service.usual(me).dish_id == often["id"]
+    if change == "closed":
+        db.execute("UPDATE restaurants SET is_open = false WHERE id = %s", (often["restaurant_id"],))
+        try:
+            assert service.usual(me).dish_id == other["id"]
+        finally:
+            db.execute("UPDATE restaurants SET is_open = true WHERE id = %s", (often["restaurant_id"],))
+        return
+    column, value = {"diet": ("diet", "veg"), "allergy": ("allergens", ["dairy"]), "city": ("city", "Pune")}[change]
+    db.execute(f"UPDATE users SET {column} = %s WHERE id = %s", (value, me))
+    pick = service.usual(me)
+    assert pick is None if change == "city" else pick.dish_id == other["id"]

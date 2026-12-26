@@ -10,6 +10,9 @@ export type Order = {
   order_id: string; status: Status; restaurant_name: string; items: Item[]; total: number;
   eta_minutes: number; placed_at: string; can_cancel: boolean;
 };
+export type Pick = {
+  dish_id: string; name: string; restaurant_name: string; quantity: number; total: number; times_ordered: number;
+};
 export type Profile = {
   diet: string; allergens: string[]; unverified_allergens: string[]; city: string; address: string;
   default_budget: number | null;

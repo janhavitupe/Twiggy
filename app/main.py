@@ -309,6 +309,10 @@ def create_app(database_url=None, order_speed=None, eval_tokens_per_minute=None,
     def latest_order(user: User) -> m.Order:
         return service.track_order(user)
 
+    @app.get("/api/usual")
+    def usual(user: User) -> m.Pick | None:
+        return service.usual(user)
+
     @app.get("/api/orders/{order_id}")
     def track(user: User, order_id: str) -> m.Order:
         return service.track_order(user, order_id)

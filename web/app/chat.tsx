@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, chat } from "../lib/api.ts";
 import { type Turn, apply, describe, fromHistory, newTurn, outcome } from "../lib/turn.ts";
-import type { Cart, Order, Preview, Profile } from "../lib/types.ts";
+import type { Cart, Order, Pick, Preview, Profile } from "../lib/types.ts";
 import { canListen, canSpeak, listen, quiet, speak, unlock } from "../lib/voice.ts";
 import { Bill, OrderStatus, isActive, rupees, stage } from "./panel.tsx";
 
@@ -14,7 +14,9 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
   const [cart, setCart] = useState<Cart | null>(null);
   const [order, setOrder] = useState<Order | null>(null);
   const [notice, setNotice] = useState("");
+  const [usual, setUsual] = useState<Pick | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [started, setStarted] = useState(false);  // a message was sent since the page loaded
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState("");
   const [panelOpen, setPanelOpen] = useState(false);
@@ -33,14 +35,16 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
 
   const load = useCallback(async () => {
     try {
-      const [history, saved, latest] = await Promise.all([
+      const [history, saved, latest, favourite] = await Promise.all([
         api<History>("GET", "/api/chat"), api<Cart>("GET", "/api/cart"),
         api<Order>("GET", "/api/orders/latest").catch((e: ApiError) => { if (e.status === 404) return null; throw e; }),
+        api<Pick | null>("GET", "/api/usual").catch(() => null),  // nice to have: the chat works without it
       ]);
       setTurns(fromHistory(history.messages, history.preview));
       setNotice(history.notice);
       setCart(saved.items.length ? saved : null);
       setOrder(latest && isActive(latest) ? latest : null);
+      setUsual(favourite);
       setProblem("");
     } catch (error) { failed(error); }
     setLoaded(true);
@@ -56,6 +60,7 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
     quiet();
     const answer: string[] = [];
     setBusy(true);
+    setStarted(true);
     setDraft("");
     setProblem("");
     setPanelOpen(false);
@@ -80,6 +85,17 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
     } finally { setBusy(false); }
   };
 
+  /** Put this exact dish in the cart, then let Genie show the order. The user still has to say yes. */
+  const choose = async (pick: Pick, intro: string) => {
+    if (busy) return;
+    setBusy(true);
+    setProblem("");
+    try {
+      setCart(await api<Cart>("POST", "/api/cart/items", { dish_id: pick.dish_id, quantity: pick.quantity }));
+    } catch (error) { setBusy(false); return failed(error); }
+    await send(`${intro}: ${pick.quantity} × ${pick.name} from ${pick.restaurant_name}. It is in my cart, show me the order.`);
+  };
+
   const talk = () => {
     if (listening) return stopListening.current?.();
     quiet();
@@ -99,10 +115,16 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
   };
 
   const startOver = async () => {
-    try { await api("DELETE", "/api/chat"); setTurns([]); } catch (error) { failed(error); }
+    try { await api("DELETE", "/api/chat"); setStarted(false); await load(); } catch (error) { failed(error); }
   };
 
   const count = cart?.items.reduce((sum, i) => sum + i.quantity, 0) ?? 0;
+  // The cart holds one restaurant, so these are offered only while it is empty.
+  const picks = loaded && !cart && !order && (!turns.length || !started) && usual && <div className="ideas">
+    <button className="pick" disabled={busy} onClick={() => choose(usual, usual.times_ordered > 1 ? "My usual" : "Same as before")}>
+      <b>{usual.times_ordered > 1 ? "Your usual" : "Order again"}</b>
+      {usual.quantity} × {usual.name}, {rupees(usual.total)}<small>{usual.restaurant_name}</small></button>
+  </div>;
   return (
     <main className="talk">
       <section className="chat" aria-label="Chat with Genie">
@@ -110,9 +132,11 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
           {loaded && !turns.length && <div className="empty">
             <h2>What are you hungry for?</h2>
             <p className="quiet">Name a dish, a budget or a mood, in English, हिंदी or Hinglish.</p>
+            {picks}
             <div className="ideas">{IDEAS.map((idea) => <button key={idea} onClick={() => send(idea)}>{idea}</button>)}</div>
           </div>}
           {turns.map((turn, i) => <TurnView key={i} turn={turn} last={i === turns.length - 1} busy={busy} onConfirm={() => send("yes")} />)}
+          {turns.length > 0 && picks}
           <div ref={end} />
         </div>
         {problem && <p className="error" role="alert">{problem} <button className="link" onClick={load}>Try again</button></p>}
