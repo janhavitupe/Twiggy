@@ -110,6 +110,11 @@ token (veg, peanut allergy, Bengaluru), after a search for "masala dosa":
 
 ![MCP Inspector connected to Twiggy, listing 8 tools and showing search results](docs/mcp-inspector.png)
 
+Ordering from the Claude desktop app, connected with the setup from the **Connect AI** page. Claude shows the bill
+and waits for a yes, and the same cart appears in the web app (the address is covered):
+
+![Claude showing a ₹272 order and asking before placing it, next to the web app with the same cart](docs/claude-desktop.png)
+
 ## Test
 
 ```bash
