@@ -13,6 +13,7 @@ export type Order = {
 export type Pick = {
   dish_id: string; name: string; restaurant_name: string; quantity: number; total: number; times_ordered: number;
 };
+export type Suggestions = { meal: string; dishes: Pick[] };
 export type Profile = {
   diet: string; allergens: string[]; unverified_allergens: string[]; city: string; address: string;
   default_budget: number | null;

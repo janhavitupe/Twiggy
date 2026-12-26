@@ -126,6 +126,11 @@ class Pick(BaseModel):
     times_ordered: int = 0
 
 
+class Suggestions(BaseModel):
+    meal: str
+    dishes: list[Pick]
+
+
 class Profile(BaseModel):
     diet: Literal["veg", "jain", "eggetarian", "nonveg"]
     allergens: list[str]

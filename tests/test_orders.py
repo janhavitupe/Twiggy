@@ -263,3 +263,39 @@ def test_usual_skips_what_cannot_be_ordered_now(service, db, user, dish, buy, ch
     db.execute(f"UPDATE users SET {column} = %s WHERE id = %s", (value, me))
     pick = service.usual(me)
     assert pick is None if change == "city" else pick.dish_id == other["id"]
+
+
+# ---------- suggestions by time of day ----------
+
+@pytest.mark.parametrize("hour, meal", [(0, "late-night"), (4, "late-night"), (5, "breakfast"), (10, "breakfast"),
+                                        (11, "lunch"), (16, "snack"), (19, "dinner"), (22, "dinner"), (23, "late-night")])
+def test_meal_by_hour(hour, meal):
+    assert rules.meal_at(hour)[0] == meal
+
+
+def test_every_suggested_name_is_on_the_menu(db):
+    menu = {rules.base_name(r["name"]) for r in db.execute("SELECT DISTINCT name FROM dishes")}
+    assert not set().union(*(names for _, _, names in rules.MEALS)) - menu
+
+
+@pytest.mark.parametrize("diet, allergens", [("veg", ["peanut"]), ("jain", ["dairy"]), ("eggetarian", ["gluten"]),
+                                             ("nonveg", ["shellfish", "fish"])])
+@pytest.mark.parametrize("city", rules.CITIES)
+def test_suggestions_fit_the_user_and_can_be_ordered(service, user, diet, allergens, city):
+    for hour in (8, 13, 17, 20, 23):
+        me = user(diet, allergens, city)
+        found = service.suggestions(me, hour)
+        assert found.meal == rules.meal_at(hour)[0] and len(found.dishes) <= 3
+        assert len({rules.base_name(d.name) for d in found.dishes}) == len(found.dishes)
+        for d in found.dishes:
+            assert rules.base_name(d.name) in rules.meal_at(hour)[1]
+            cart = service.add_to_cart(me, d.dish_id)  # refuses on diet, allergens, city or a closed restaurant
+            assert cart.total == d.total
+            service.add_to_cart(me, d.dish_id, 0)
+
+
+def test_start_screen_leaves_the_cart_alone_and_respects_its_limit(service, user):
+    me = user()
+    service.add_to_cart(me, "D0001", 0, max_total=150)
+    assert all(d.total <= 150 for d in service.suggestions(me, 13).dishes)
+    assert service.view_cart(me).items == []

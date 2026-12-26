@@ -43,7 +43,8 @@ and needs no email check.
 | G3 | Live order tracking | Partly: the order panel updates every 5 seconds; updates are not pushed into the chat |
 | Bonus | Hinglish, and Hindi script | Done |
 | Bonus | Voice in and out | Built; tested in a browser with a simulated microphone |
-| Bonus | Group orders; suggestions by time or weather | Not built |
+| Bonus | Suggestions by time of day | Done: the start screen offers up to three dishes for the current meal that fit the diet and allergies |
+| Bonus | Group orders; suggestions by weather | Not built |
 
 ## Run
 

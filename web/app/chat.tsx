@@ -2,12 +2,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, chat } from "../lib/api.ts";
 import { type Turn, apply, describe, fromHistory, newTurn, outcome } from "../lib/turn.ts";
-import type { Cart, Order, Pick, Preview, Profile } from "../lib/types.ts";
+import type { Cart, Order, Pick, Preview, Profile, Suggestions } from "../lib/types.ts";
 import { canListen, canSpeak, listen, quiet, speak, unlock } from "../lib/voice.ts";
 import { Bill, OrderStatus, isActive, rupees, stage } from "./panel.tsx";
 
 type History = { messages: { role: string; text: string }[]; preview: Preview | null; notice: string };
-const IDEAS = ["Something spicy under ₹300", "One masala dosa", "Ek paneer biryani mangwa do"];
+const IDEAS = ["Something spicy under ₹300", "Ek paneer biryani mangwa do"];
 
 export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: () => void }) {
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -15,6 +15,7 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
   const [order, setOrder] = useState<Order | null>(null);
   const [notice, setNotice] = useState("");
   const [usual, setUsual] = useState<Pick | null>(null);
+  const [ideas, setIdeas] = useState<Suggestions | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [started, setStarted] = useState(false);  // a message was sent since the page loaded
   const [busy, setBusy] = useState(false);
@@ -35,16 +36,18 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
 
   const load = useCallback(async () => {
     try {
-      const [history, saved, latest, favourite] = await Promise.all([
+      const [history, saved, latest, favourite, forNow] = await Promise.all([
         api<History>("GET", "/api/chat"), api<Cart>("GET", "/api/cart"),
         api<Order>("GET", "/api/orders/latest").catch((e: ApiError) => { if (e.status === 404) return null; throw e; }),
-        api<Pick | null>("GET", "/api/usual").catch(() => null),  // nice to have: the chat works without it
+        api<Pick | null>("GET", "/api/usual").catch(() => null),  // nice to have: the chat works without these
+        api<Suggestions>("GET", "/api/suggestions").catch(() => null),
       ]);
       setTurns(fromHistory(history.messages, history.preview));
       setNotice(history.notice);
       setCart(saved.items.length ? saved : null);
       setOrder(latest && isActive(latest) ? latest : null);
       setUsual(favourite);
+      setIdeas(forNow);
       setProblem("");
     } catch (error) { failed(error); }
     setLoaded(true);
@@ -52,7 +55,10 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { setVoice({ listen: canListen(), speak: canSpeak() }); return quiet; }, []);
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [turns]);
+  useEffect(() => {
+    if (turns.length) end.current?.scrollIntoView({ block: "end" });
+    else end.current?.parentElement?.scrollTo(0, 0);  // the start screen reads from its heading
+  }, [turns]);
 
   const send = async (text: string, readOut = aloud) => {
     text = text.trim();
@@ -120,10 +126,12 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
 
   const count = cart?.items.reduce((sum, i) => sum + i.quantity, 0) ?? 0;
   // The cart holds one restaurant, so these are offered only while it is empty.
-  const picks = loaded && !cart && !order && (!turns.length || !started) && usual && <div className="ideas">
-    <button className="pick" disabled={busy} onClick={() => choose(usual, usual.times_ordered > 1 ? "My usual" : "Same as before")}>
-      <b>{usual.times_ordered > 1 ? "Your usual" : "Order again"}</b>
-      {usual.quantity} × {usual.name}, {rupees(usual.total)}<small>{usual.restaurant_name}</small></button>
+  const again = usual && usual.times_ordered > 1 ? ["Your usual", "My usual"] : ["Order again", "Same as before"];
+  const meal = ideas?.meal ?? "";
+  const picks = loaded && !cart && !order && (!turns.length || !started) && <div className="ideas">
+    {usual && <PickButton pick={usual} label={again[0]} disabled={busy} onChoose={() => choose(usual, again[1])} />}
+    {ideas?.dishes.filter((d) => d.dish_id !== usual?.dish_id).map((d) => <PickButton key={d.dish_id} pick={d} disabled={busy}
+      label={`${meal[0].toUpperCase()}${meal.slice(1)} idea`} onChoose={() => choose(d, `For ${meal === "late-night" ? "a late-night bite" : meal}`)} />)}
   </div>;
   return (
     <main className="talk">
@@ -174,6 +182,14 @@ export function Chat({ profile, onSignedOut }: { profile: Profile; onSignedOut: 
           ? `Avoiding ${profile.allergens.join(", ").replaceAll("_", " ")}.` : "No allergies saved."}</p>
       </aside>
     </main>
+  );
+}
+
+function PickButton({ pick, label, disabled, onChoose }: { pick: Pick; label: string; disabled: boolean; onChoose: () => void }) {
+  return (
+    <button className="pick" disabled={disabled} onClick={onChoose}>
+      <b>{label}</b>{pick.quantity} × {pick.name}, {rupees(pick.total)}<small>{pick.restaurant_name}</small>
+    </button>
   );
 }
 

@@ -104,6 +104,7 @@ legend { font-weight: 500; margin-bottom: .4rem; }
 @media (max-width: 820px) {
   .talk { grid-template-columns: minmax(0, 1fr); }
   .chat { padding: 0 1rem; }
+  .empty { padding-top: 1rem; }
   nav button { padding: .5rem .45rem; font-size: .95rem; }
   .cartbar { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: .4rem .9rem; background: var(--paper); border-radius: 10px; text-align: left; }
   .cartbar, .composer, .voice, .chat .notice { position: relative; z-index: 3; }
