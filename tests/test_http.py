@@ -176,3 +176,10 @@ def test_rest_routes_use_the_same_rules(url, token, dish):
         again = http.post("/api/orders", json={"confirmation_id": cid})
         assert (again.status_code, again.json()["code"]) == (409, "CONFIRMATION_USED")
         assert http.post(f"/api/orders/{order['order_id']}/cancel").json()["status"] == "CANCELLED"
+
+
+def test_start_screen_endpoints(url, token):
+    mine = {"Authorization": f"Bearer {token()}"}
+    assert httpx.get(f"{url}/api/usual", headers=mine).json() is None
+    assert len(httpx.get(f"{url}/api/suggestions", headers=mine).json()["dishes"]) == 3
+    assert [httpx.get(f"{url}/api/{path}").status_code for path in ("usual", "suggestions")] == [401, 401]

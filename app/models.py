@@ -116,6 +116,21 @@ class Order(BaseModel):
     can_cancel: bool
 
 
+class Pick(BaseModel):
+    """A dish the start screen offers. It can be ordered right now."""
+    dish_id: str
+    name: str
+    restaurant_name: str
+    quantity: int
+    total: int
+    times_ordered: int = 0
+
+
+class Suggestions(BaseModel):
+    meal: str
+    dishes: list[Pick]
+
+
 class Profile(BaseModel):
     diet: Literal["veg", "jain", "eggetarian", "nonveg"]
     allergens: list[str]

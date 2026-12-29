@@ -304,7 +304,8 @@ def test_order_is_saved_when_the_browser_disconnects(person, dish, orders, app):
     with me.http.stream("POST", "/api/chat", json={"message": "yes"}):
         pass  # hang up without reading the reply
     deadline = time.time() + 10
-    while app.state.genie.busy and time.time() < deadline:
+    # Right after hanging up, the server may not have started on the message yet.
+    while (app.state.genie.busy or not orders(me.address)) and time.time() < deadline:
         time.sleep(0.05)
     assert len(orders(me.address)) == 1
     assert "Order placed" in me.http.get("/api/chat").json()["messages"][-1]["text"]

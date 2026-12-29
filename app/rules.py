@@ -33,6 +33,23 @@ CITY_ALIASES = {"bangalore": "Bengaluru", "bombay": "Mumbai", "new delhi": "Delh
 MEAL_WORDS = {"lunch", "dinner", "breakfast", "snack", "meal", "food", "dish", "order"}
 DIET_WORDS = {"veg": "veg", "vegetarian": "veg", "jain": "jain", "nonveg": "nonveg"}
 
+# (first hour, meal, dishes people eat then). Hours before the first row belong to the last one.
+MEALS = [
+    (5, "breakfast", {"Idli Sambar", "Medu Vada", "Rava Upma", "Masala Dosa", "Mysore Masala Dosa", "Aloo Paratha",
+                      "Chole Bhature", "Vada Pav"}),
+    (11, "lunch", {"Veg Thali", "Lemon Rice", "Chole Bhature", "Millet Khichdi", "Quinoa Salad", "Veg Dum Biryani",
+                   "Paneer Biryani", "Egg Biryani", "Hyderabadi Chicken Biryani", "Grilled Chicken Bowl", "Fish Fry",
+                   "Dal Makhani", "Paneer Tikka Salad", "Masala Dosa", "Schezwan Fried Rice"}),
+    (16, "snack", {"Vada Pav", "Pav Bhaji", "Bhel Puri", "Pani Puri", "Dabeli", "Sprouts Chaat", "Medu Vada",
+                   "Chicken Kathi Roll", "Idli Sambar", "Veg Manchurian"}),
+    (19, "dinner", {"Dal Makhani", "Paneer Butter Masala", "Kadai Paneer", "Butter Chicken", "Rogan Josh",
+                    "Veg Hakka Noodles", "Chettinad Chicken", "Prawn Curry", "Millet Khichdi", "Egg Fried Rice",
+                    "Veg Thali", "Veg Dum Biryani", "Mutton Biryani", "Masala Dosa", "Paneer Tikka Salad"}),
+    (23, "late-night", {"Pav Bhaji", "Veg Hakka Noodles", "Egg Fried Rice", "Schezwan Fried Rice", "Fruit Custard",
+                        "Chicken Kathi Roll", "Chocolate Brownie", "Gulab Jamun", "Vada Pav", "Masala Dosa",
+                        "Sprouts Chaat", "Idli Sambar", "Rasmalai"}),
+]
+
 TRAVEL_KMPH = 20
 ACCEPTED_AFTER_S = 60
 PREPARING_AFTER_S = 120  # real seconds at every speed, so cancelling stays possible
@@ -90,6 +107,16 @@ def is_diet_match(dish, wanted):
     if wanted == "nonveg":
         return dish["veg_type"] == "nonveg"
     return diet_allows(dish, wanted)
+
+
+def base_name(name):
+    """"Masala Dosa (Large)" is a Masala Dosa."""
+    return name.split(" (")[0]
+
+
+def meal_at(hour):
+    """The (meal, dish names) for an hour from 0 to 23."""
+    return next(((meal, names) for start, meal, names in reversed(MEALS) if hour >= start), MEALS[-1][1:])
 
 
 def normalise_city(city):

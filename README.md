@@ -39,11 +39,12 @@ and needs no email check.
 | M6 | Eval script and results | Done: 40 intents and 12 conversations |
 | G1 | Streaming replies and a readable tool-call trace | Done |
 | Extra | "Connect AI" page: get a token and setup steps for your own assistant, or switch tokens off | Done |
-| G2 | Preference memory from past orders | Not built |
+| G2 | Preference memory from past orders | Partly: the start screen offers the dish you order most. Genie itself does not read past orders |
 | G3 | Live order tracking | Partly: the order panel updates every 5 seconds; updates are not pushed into the chat |
 | Bonus | Hinglish, and Hindi script | Done |
 | Bonus | Voice in and out | Built; tested in a browser with a simulated microphone |
-| Bonus | Group orders; suggestions by time or weather | Not built |
+| Bonus | Suggestions by time of day | Done: the start screen offers up to three dishes for the current meal that fit the diet and allergies |
+| Bonus | Group orders; suggestions by weather | Not built |
 
 ## Run
 

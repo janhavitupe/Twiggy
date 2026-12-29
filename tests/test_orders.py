@@ -211,3 +211,91 @@ def test_status_and_cancel_window(service, db, ready, refused):
     db.execute("UPDATE orders SET placed_at = now() - interval '110 seconds' WHERE id = %s", (order_id,))
     assert fast.cancel_order(me, order_id).status == "CANCELLED"
     refused("CANNOT_CANCEL", fast.cancel_order, me, order_id)
+
+
+# ---------- "your usual" ----------
+
+@pytest.fixture
+def buy(service):
+    def order(me, dish, quantity=1):
+        service.add_to_cart(me, dish["id"], quantity)
+        return service.place_order(me, service.preview_order(me).confirmation_id)
+    return order
+
+
+def test_usual_is_the_most_ordered_dish_with_its_last_quantity(service, user, dish, buy):
+    me = user()
+    often = dish(PLAIN)
+    once = dish(f"{PLAIN} AND d.id <> '{often['id']}'")
+    assert service.usual(me) is None
+    buy(me, often)
+    buy(me, often, 2)
+    buy(me, once)
+    pick = service.usual(me)
+    assert (pick.dish_id, pick.quantity, pick.total, pick.times_ordered) == (
+        often["id"], 2, 2 * often["price"], 2)
+    assert service.usual(user()) is None  # nobody else sees it
+
+
+def test_cancelled_orders_are_not_a_usual(service, user, dish, buy):
+    me = user()
+    service.cancel_order(me, buy(me, dish(PLAIN)).order_id)
+    assert service.usual(me) is None
+
+
+@pytest.mark.parametrize("change", ["diet", "allergy", "city", "closed"])
+def test_usual_skips_what_cannot_be_ordered_now(service, db, user, dish, buy, change):
+    me = user()
+    often = dish("d.veg_type = 'nonveg' AND 'dairy' = ANY(d.allergens)")
+    other = dish(f"{PLAIN} AND d.veg_type = 'veg' AND d.restaurant_id <> '{often['restaurant_id']}'")
+    buy(me, often)
+    buy(me, often)
+    buy(me, other)
+    assert service.usual(me).dish_id == often["id"]
+    if change == "closed":
+        db.execute("UPDATE restaurants SET is_open = false WHERE id = %s", (often["restaurant_id"],))
+        try:
+            assert service.usual(me).dish_id == other["id"]
+        finally:
+            db.execute("UPDATE restaurants SET is_open = true WHERE id = %s", (often["restaurant_id"],))
+        return
+    column, value = {"diet": ("diet", "veg"), "allergy": ("allergens", ["dairy"]), "city": ("city", "Pune")}[change]
+    db.execute(f"UPDATE users SET {column} = %s WHERE id = %s", (value, me))
+    pick = service.usual(me)
+    assert pick is None if change == "city" else pick.dish_id == other["id"]
+
+
+# ---------- suggestions by time of day ----------
+
+@pytest.mark.parametrize("hour, meal", [(0, "late-night"), (4, "late-night"), (5, "breakfast"), (10, "breakfast"),
+                                        (11, "lunch"), (16, "snack"), (19, "dinner"), (22, "dinner"), (23, "late-night")])
+def test_meal_by_hour(hour, meal):
+    assert rules.meal_at(hour)[0] == meal
+
+
+def test_every_suggested_name_is_on_the_menu(db):
+    menu = {rules.base_name(r["name"]) for r in db.execute("SELECT DISTINCT name FROM dishes")}
+    assert not set().union(*(names for _, _, names in rules.MEALS)) - menu
+
+
+@pytest.mark.parametrize("diet, allergens", [("veg", ["peanut"]), ("jain", ["dairy"]), ("eggetarian", ["gluten"]),
+                                             ("nonveg", ["shellfish", "fish"])])
+@pytest.mark.parametrize("city", rules.CITIES)
+def test_suggestions_fit_the_user_and_can_be_ordered(service, user, diet, allergens, city):
+    for hour in (8, 13, 17, 20, 23):
+        me = user(diet, allergens, city)
+        found = service.suggestions(me, hour)
+        assert found.meal == rules.meal_at(hour)[0] and len(found.dishes) <= 3
+        assert len({rules.base_name(d.name) for d in found.dishes}) == len(found.dishes)
+        for d in found.dishes:
+            assert rules.base_name(d.name) in rules.meal_at(hour)[1]
+            cart = service.add_to_cart(me, d.dish_id)  # refuses on diet, allergens, city or a closed restaurant
+            assert cart.total == d.total
+            service.add_to_cart(me, d.dish_id, 0)
+
+
+def test_start_screen_leaves_the_cart_alone_and_respects_its_limit(service, user):
+    me = user()
+    service.add_to_cart(me, "D0001", 0, max_total=150)
+    assert all(d.total <= 150 for d in service.suggestions(me, 13).dishes)
+    assert service.view_cart(me).items == []
